@@ -24,6 +24,15 @@
     <string name="retry">Try again</string>
     <string name="loading">Preparing watch faces</string>
     <string name="invalid_catalog">Catalogue verification failed. Check the file and free space.</string>
+    <string name="catalog_network_error">Network error while loading the catalogue.</string>
+    <string name="catalog_timeout_error">Timed out while loading the catalogue.</string>
+    <string name="catalog_http_error">GitHub returned an error while loading the catalogue.</string>
+    <string name="catalog_rate_limit_error">GitHub API rate limit reached. Try again later.</string>
+    <string name="catalog_no_release_error">No compatible signed catalogue release found.</string>
+    <string name="catalog_incomplete_error">Catalogue download was incomplete or interrupted.</string>
+    <string name="catalog_storage_error">Could not save the catalogue. Check available storage.</string>
+    <string name="catalog_downgrade_error">Catalogue update refused because it is older than the installed revision.</string>
+    <string name="error_detail_label">Details: %1$s</string>
     <string name="update_error">Could not check GitHub for updates.</string>
     <string name="update">Update</string>
     <string name="new_faces">Watch face update</string>

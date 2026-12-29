@@ -243,18 +243,86 @@ internal fun shouldStageBundled(cached:Long?,bundled:Long?):Boolean =
 class Library(private val ctx:Context) {
     private val key by lazy {ctx.resources.openRawResource(R.raw.catalogue_key).use{it.readBytes()}}
     private val local=File(ctx.noBackupFilesDir,"catalogue.whc")
+
+    private fun mapHttpFailure(stage: String, c: HttpURLConnection, code: Int): CatalogueException {
+        val message = runCatching { c.responseMessage }.getOrNull().orEmpty().trim()
+        val rateLimited = code == 429 || (code == 403 && c.getHeaderField("X-RateLimit-Remaining") == "0")
+        return if (rateLimited) {
+            CatalogueException(CatalogueFailure.RATE_LIMIT, "$stage HTTP $code (rate limit)")
+        } else {
+            val detail = if (message.isNotEmpty()) "$stage HTTP $code $message" else "$stage HTTP $code"
+            CatalogueException(CatalogueFailure.HTTP_ERROR, detail)
+        }
+    }
+
+    private fun mapIoFailure(stage: String, e: IOException): CatalogueException = when {
+        e is CatalogueException -> e
+        e is SocketTimeoutException -> CatalogueException(
+            CatalogueFailure.TIMEOUT,
+            "$stage: ${formatErrorDetail(e) ?: "timed out"}",
+            e,
+        )
+        isStorageFull(e) -> CatalogueException(
+            CatalogueFailure.STORAGE,
+            "$stage: ${formatErrorDetail(e) ?: "no space left"}",
+            e,
+        )
+        else -> CatalogueException(
+            CatalogueFailure.NETWORK,
+            "$stage: ${formatErrorDetail(e) ?: e.javaClass.simpleName}",
+            e,
+        )
+    }
+
     private fun copy(input:InputStream,dest:File,size:Long,progress:(Float)->Unit) {
-        require(size in 1..201326592)
-        dest.outputStream().buffered().use { output ->
-            val buf=ByteArray(131072)
-            var count=0L
-            while(true) {
-                val n=input.read(buf)
-                if(n<0)break
-                count+=n;require(count<=size)
-                output.write(buf,0,n);progress(count.toFloat()/size*.87f)
+        if (size !in 1..201326592) {
+            throw CatalogueException(CatalogueFailure.VERIFICATION, "Invalid catalogue size: $size bytes")
+        }
+        try {
+            dest.outputStream().buffered().use { output ->
+                val buf=ByteArray(131072)
+                var count=0L
+                while(true) {
+                    val n = try {
+                        input.read(buf)
+                    } catch (e: IOException) {
+                        throw mapIoFailure("Download", e)
+                    }
+                    if(n<0)break
+                    count+=n
+                    if (count > size) {
+                        throw CatalogueException(
+                            CatalogueFailure.INCOMPLETE_DOWNLOAD,
+                            "Download exceeded declared size ($size bytes)",
+                        )
+                    }
+                    try {
+                        output.write(buf,0,n)
+                    } catch (e: IOException) {
+                        val msg = if (isStorageFull(e)) {
+                            "Storage full while saving catalogue: ${formatErrorDetail(e) ?: "ENOSPC"}"
+                        } else {
+                            "Write failed: ${formatErrorDetail(e) ?: e.javaClass.simpleName}"
+                        }
+                        throw CatalogueException(CatalogueFailure.STORAGE, msg, e)
+                    }
+                    progress(count.toFloat()/size*.87f)
+                }
+                if (size != count) {
+                    throw CatalogueException(
+                        CatalogueFailure.INCOMPLETE_DOWNLOAD,
+                        "Incomplete download ($count / $size bytes)",
+                    )
+                }
             }
-            check(size==count)
+        } catch (e: CatalogueException) {
+            throw e
+        } catch (e: IOException) {
+            throw CatalogueException(
+                CatalogueFailure.STORAGE,
+                "Write failed: ${formatErrorDetail(e) ?: e.javaClass.simpleName}",
+                e,
+            )
         }
     }
     /** Bundled revision is build-time metadata, not a trust root. The WHC signature
@@ -276,7 +344,10 @@ class Library(private val ctx:Context) {
                 stage(null, progress)
             } else {
                 val first = latest(repo, cached?.revision ?: 0L)
-                    ?: throw IOException("No signed catalogue release available")
+                    ?: throw CatalogueException(
+                        CatalogueFailure.NO_RELEASE,
+                        "No published catalogue release found in $repo",
+                    )
                 stage(first, progress)
             }
             cached?.close()
@@ -290,41 +361,55 @@ class Library(private val ctx:Context) {
             } else throw e
         }
     }
-    private fun connection(url:String):HttpURLConnection {
+    private fun connection(url:String, api:Boolean = false):HttpURLConnection {
         require(url.startsWith("https://"))
         return (URL(url).openConnection() as HttpURLConnection).apply{
-            setRequestProperty("User-Agent","Wearhyst/1.0")
-            connectTimeout=12000;readTimeout=30000
+            setRequestProperty("User-Agent","Wearhyst/1.2")
+            if (api) {
+                setRequestProperty("Accept","application/vnd.github+json")
+                setRequestProperty("X-GitHub-Api-Version","2022-11-28")
+            }
+            connectTimeout=15000;readTimeout=45000
         }
     }
     fun latest(repo: String, revision: Long): Release? {
         require(Regex("[A-Za-z0-9-]+/[a-zA-Z0-9._-]+").matches(repo))
-        val c = connection("https://api.github.com/repos/$repo/releases/latest")
+        val c = connection("https://api.github.com/repos/$repo/releases/latest", api = true)
         try {
-            if (c.responseCode == 404) return null
-            check(c.responseCode == 200)
-            val jsonBytes = c.inputStream.use { input ->
-                val out = ByteArrayOutputStream()
-                val buffer = ByteArray(8192)
-                while (true) {
-                    val count = input.read(buffer)
-                    if (count < 0) break
-                    if (count == 0) {
-                        val byte = input.read()
-                        if (byte < 0) break
-                        require(out.size() < (2 shl 20)) { "Release metadata too large" }
-                        out.write(byte)
-                    } else {
-                        require(out.size() + count <= (2 shl 20)) { "Release metadata too large" }
-                        out.write(buffer, 0, count)
+            val code = try {
+                c.responseCode
+            } catch (e: IOException) {
+                throw mapIoFailure("GitHub API", e)
+            }
+            if (code == 404) return null
+            if (code != 200) throw mapHttpFailure("GitHub API", c, code)
+            val jsonBytes = try {
+                c.inputStream.use { input ->
+                    val out = ByteArrayOutputStream()
+                    val buffer = ByteArray(8192)
+                    while (true) {
+                        val count = input.read(buffer)
+                        if (count < 0) break
+                        if (count == 0) {
+                            val byte = input.read()
+                            if (byte < 0) break
+                            require(out.size() < (2 shl 20)) { "Release metadata too large" }
+                            out.write(byte)
+                        } else {
+                            require(out.size() + count <= (2 shl 20)) { "Release metadata too large" }
+                            out.write(buffer, 0, count)
+                        }
                     }
+                    out.toByteArray()
                 }
-                out.toByteArray()
+            } catch (e: IOException) {
+                throw mapIoFailure("GitHub API", e)
             }
             val json = JSONObject(jsonBytes.decodeToString(throwOnInvalidSequence = true))
+            val tag = json.getString("tag_name")
             val items = json.getJSONArray("assets")
             require(items.length() <= 1000)
-            return selectCatalogueRelease(repo, revision, json.getString("tag_name"),
+            val selected = selectCatalogueRelease(repo, revision, tag,
                 List(items.length()) { i ->
                     val asset = items.getJSONObject(i)
                     CatalogueReleaseAsset(
@@ -332,6 +417,13 @@ class Library(private val ctx:Context) {
                     )
                 }
             )
+            if (selected == null && revision == 0L) {
+                throw CatalogueException(
+                    CatalogueFailure.NO_RELEASE,
+                    "Release $tag has no compatible wearhyst-<rev>.whc asset",
+                )
+            }
+            return selected
         } finally {
             c.disconnect()
         }
@@ -340,8 +432,18 @@ class Library(private val ctx:Context) {
         val temp=File(ctx.noBackupFilesDir,"incoming.whc")
         try {
             if(release==null) {
-                ctx.assets.openFd("catalogue.whc").use {fd ->
-                    fd.createInputStream().use{copy(it,temp,fd.length,progress)}
+                try {
+                    ctx.assets.openFd("catalogue.whc").use {fd ->
+                        fd.createInputStream().use{copy(it,temp,fd.length,progress)}
+                    }
+                } catch (e: CatalogueException) {
+                    throw e
+                } catch (e: IOException) {
+                    throw CatalogueException(
+                        CatalogueFailure.VERIFICATION,
+                        "Bundled catalogue missing or unreadable: ${formatErrorDetail(e) ?: e.javaClass.simpleName}",
+                        e,
+                    )
                 }
             } else {
                 // Revalidate the selected transport before I/O, not only at
@@ -352,19 +454,68 @@ class Library(private val ctx:Context) {
                     )) == release
                 )
                 val c=connection(release.url)
-                try {c.inputStream.use { copy(it,temp,release.size,progress) }} finally {c.disconnect()}
+                try {
+                    val code = try {
+                        c.responseCode
+                    } catch (e: IOException) {
+                        throw mapIoFailure("Download", e)
+                    }
+                    if (code != 200) throw mapHttpFailure("Download", c, code)
+                    val stream = try {
+                        c.inputStream
+                    } catch (e: IOException) {
+                        throw mapIoFailure("Download", e)
+                    }
+                    stream.use { copy(it,temp,release.size,progress) }
+                } finally {c.disconnect()}
             }
             val previous = if(local.isFile) runCatching { CollectionFile.load(local,key).use { it.revision } }.getOrNull() else null
-            CollectionFile.load(temp,key).use {
-                val expected = release?.rev ?: bundledRevision()
-                if(expected != null) require(it.revision == expected)
-                if(previous != null) require(it.revision >= previous) { "Catalogue downgrade refused" }
-                it.verifyAll()
-                it.faces.forEach {f->it.catalog.loadPreview(f.id,it)}
+            try {
+                CollectionFile.load(temp,key).use {
+                    val expected = release?.rev ?: bundledRevision()
+                    if(expected != null && it.revision != expected) {
+                        throw CatalogueException(
+                            CatalogueFailure.VERIFICATION,
+                            "Revision mismatch: signed ${it.revision}, expected $expected",
+                        )
+                    }
+                    if(previous != null && it.revision < previous) {
+                        throw CatalogueException(
+                            CatalogueFailure.DOWNGRADE_REFUSED,
+                            "Revision ${it.revision} < local revision $previous",
+                        )
+                    }
+                    it.verifyAll()
+                    it.faces.forEach {f->it.catalog.loadPreview(f.id,it)}
+                }
+            } catch (e: CatalogueException) {
+                throw e
+            } catch (e: Exception) {
+                throw CatalogueException(
+                    CatalogueFailure.VERIFICATION,
+                    "Verification failed: ${formatErrorDetail(e) ?: e.javaClass.simpleName}",
+                    e,
+                )
             }
             progress(.98f)
-            java.nio.file.Files.move(temp.toPath(),local.toPath(),java.nio.file.StandardCopyOption.ATOMIC_MOVE,java.nio.file.StandardCopyOption.REPLACE_EXISTING)
-            return CollectionFile.load(local,key)
+            try {
+                java.nio.file.Files.move(temp.toPath(),local.toPath(),java.nio.file.StandardCopyOption.ATOMIC_MOVE,java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+            } catch (e: IOException) {
+                throw CatalogueException(
+                    CatalogueFailure.STORAGE,
+                    "Could not save catalogue: ${formatErrorDetail(e) ?: e.javaClass.simpleName}",
+                    e,
+                )
+            }
+            return try {
+                CollectionFile.load(local,key)
+            } catch (e: Exception) {
+                throw CatalogueException(
+                    CatalogueFailure.VERIFICATION,
+                    "Could not open saved catalogue: ${formatErrorDetail(e) ?: e.javaClass.simpleName}",
+                    e,
+                )
+            }
         } finally {temp.delete()}
     }
 }

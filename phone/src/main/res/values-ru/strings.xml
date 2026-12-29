@@ -24,6 +24,15 @@
     <string name="retry">Повторить</string>
     <string name="loading">Подготовка циферблатов</string>
     <string name="invalid_catalog">Не удалось проверить каталог. Проверьте файл и свободное место.</string>
+    <string name="catalog_network_error">Ошибка сети при загрузке каталога.</string>
+    <string name="catalog_timeout_error">Превышено время ожидания при загрузке каталога.</string>
+    <string name="catalog_http_error">GitHub вернул ошибку при загрузке каталога.</string>
+    <string name="catalog_rate_limit_error">Превышен лимит запросов к GitHub API. Попробуйте позже.</string>
+    <string name="catalog_no_release_error">Совместимый подписанный релиз каталога не найден.</string>
+    <string name="catalog_incomplete_error">Загрузка каталога прервалась или выполнена не полностью.</string>
+    <string name="catalog_storage_error">Не удалось сохранить каталог. Проверьте свободное место.</string>
+    <string name="catalog_downgrade_error">Обновление отклонено: версия каталога старее установленной.</string>
+    <string name="error_detail_label">Причина: %1$s</string>
     <string name="update_error">Не удалось проверить обновления на GitHub.</string>
     <string name="update">Обновить</string>
     <string name="new_faces">Обновление циферблатов</string>

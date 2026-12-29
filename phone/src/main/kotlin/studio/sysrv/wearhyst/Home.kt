@@ -77,7 +77,7 @@ class Home(val app:Application):AndroidViewModel(app) {
                 selected=selected.intersect(compatible.map{it.id}.toSet())
             }
         }
-        error=0
+        error=0; errorDetail=null
         if(changed) {
             scheduleResume()
             LivePhone.get(app).onConfirmedWatch(status)
@@ -100,6 +100,7 @@ class Home(val app:Application):AndroidViewModel(app) {
         plan=null
         cancelReinstall()
         error=if(watch==null)R.string.no_watch else R.string.connection_lost
+        errorDetail=null
         if(notify)notice(R.string.connection_lost)
     }
 
@@ -131,6 +132,7 @@ class Home(val app:Application):AndroidViewModel(app) {
      * inventing a WatchProfile or starting an installation/pairing operation.
      */
     fun loadCatalogue() = launch(R.string.loading, R.string.invalid_catalog) {
+        clearError()
         val last = watch ?: lastWatch()
         val restoring = last != null && watch == null
         val epoch = if (restoring) beginSession() else session.generation
@@ -181,7 +183,7 @@ class Home(val app:Application):AndroidViewModel(app) {
             prefs.edit().remove("adb.host").remove("adb.port").remove("adb.serial").apply()
         }
         paired=true
-        error=0
+        clearError()
         // The pairing server's port is not the ADB connection port. Only resolve
         // the connect service belonging to the GUID returned by the PAKE exchange.
         val endpoint=guid?.let{io{adb.findEndpoint(it,host)}}
@@ -255,7 +257,7 @@ class Home(val app:Application):AndroidViewModel(app) {
         cancelReinstall()
         cancelBatch()
         watch=null;faces=allDesigns;selected=emptySet();plan=null
-        error=if(catalogueReady)0 else R.string.no_watch;nodes=emptyList()
+        error=if(catalogueReady)0 else R.string.no_watch;errorDetail=null;nodes=emptyList()
         navigationEpoch=session.navigationEpoch
         prefs.edit().putLong("catalogue.navigation-epoch",navigationEpoch).remove("watch.mode").remove("watch.id").remove("watch.model").remove("watch.sdk")
             .remove("watch.free").remove("watch.installed").remove("watch.observed").remove("watch.protocol").apply()
@@ -364,6 +366,20 @@ class Home(val app:Application):AndroidViewModel(app) {
     private val previews=android.util.LruCache<String,ImageBitmap>(24)
     var work by mutableStateOf<Work?>(null)
     var error by mutableIntStateOf(0)
+    var errorDetail by mutableStateOf<String?>(null)
+    private fun clearError() { error = 0; errorDetail = null }
+    private fun reportFailure(fallbackRes: Int, e: Exception, showOnScreen: Boolean = true): UiError {
+        val ui = classifyFailure(fallbackRes, e)
+        val logText = if (ui.detail.isNullOrBlank()) app.getString(ui.titleRes)
+            else "${app.getString(ui.titleRes)} | ${ui.detail}"
+        android.util.Log.w("Wearhyst", logText, e)
+        notice(ui.titleRes, ui.detail)
+        if (showOnScreen) {
+            error = ui.titleRes
+            errorDetail = ui.detail
+        }
+        return ui
+    }
     var watch by mutableStateOf<Watch?>(null)
     var nodes by mutableStateOf<List<Node>>(emptyList())
     var faces by mutableStateOf<List<Design>>(emptyList())
@@ -511,18 +527,19 @@ class Home(val app:Application):AndroidViewModel(app) {
         theme=value;dynamic=dyn
         prefs.edit().putInt("theme",theme).putBoolean("dynamic",dynamic).apply()
     }
-    fun notice(id:Int) {
+    fun notice(id:Int, detail:String?=null) {
+        val msg = if (detail.isNullOrBlank()) app.getString(id)
+            else "${app.getString(id)}\n${app.getString(R.string.error_detail_label, detail)}"
         val nm=app.getSystemService(NotificationManager::class.java)
         if(!nm.areNotificationsEnabled()) {
-            Toast.makeText(app,id,Toast.LENGTH_LONG).show();return
+            Toast.makeText(app,msg,Toast.LENGTH_LONG).show();return
         }
         nm.createNotificationChannel(NotificationChannel("issues",app.getString(R.string.errors),NotificationManager.IMPORTANCE_DEFAULT))
-        val msg=app.getString(id)
         try {
             nm.notify(if(id==R.string.connection_lost)52 else 51,Notification.Builder(app,"issues").setSmallIcon(R.drawable.mark)
                 .setContentTitle("Wearhyst").setContentText(msg).setStyle(Notification.BigTextStyle().bigText(msg))
                 .setLocalOnly(true).setAutoCancel(true).build())
-        }catch(_:SecurityException){Toast.makeText(app,id,Toast.LENGTH_LONG).show()}
+        }catch(_:SecurityException){Toast.makeText(app,msg,Toast.LENGTH_LONG).show()}
     }
     private fun launch(title:Int,failure:Int,operation:suspend ()->Unit) {
         if(work!=null)return
@@ -536,9 +553,7 @@ class Home(val app:Application):AndroidViewModel(app) {
             } catch(e:CancellationException) {throw e}
             catch(e:Exception) {
                 if(!isActive)return@launch
-                android.util.Log.w("Wearhyst","$failure ${e.javaClass.simpleName}")
-                notice(failure)
-                if(watch==null)error=failure
+                reportFailure(failure, e, showOnScreen = watch == null || failure == R.string.invalid_catalog)
             } finally {
                 work=null
                 if(foreground && watch!=null && !connected)checkConnection(reconnect=true)
@@ -571,20 +586,25 @@ class Home(val app:Application):AndroidViewModel(app) {
         adb.setKnownStandalone(allDesigns.map { it.entry.packageId }.toSet())
         watch = status
         selected = if (keepSelection && status != null) selected.intersect(visible.map { it.id }.toSet()) else emptySet()
-        error = 0
+        clearError()
     }
     fun connect(target:Node?=null) = launch(R.string.connecting,R.string.no_watch) {
         val epoch=beginSession()
-        nodes=emptyList();error=0
+        nodes=emptyList();clearError()
         try {
             io{transportMutex.withLock{adb.close()}}
             val available=if(target==null)link.nodes() else listOf(target)
             if(available.size>1){nodes=available;markLost(epoch);return@launch}
-            if(available.isEmpty()){markLost(epoch);error=R.string.no_watch;return@launch}
+            if(available.isEmpty()){markLost(epoch);error=R.string.no_watch;errorDetail=null;return@launch}
             val status=try{link.query(available.single())}
             catch(e:CancellationException){throw e}
-            catch(_:Exception){
-                markLost(epoch);error=R.string.bridge_unavailable;notice(error);return@launch
+            catch(e:Exception){
+                markLost(epoch)
+                val detail = formatErrorDetail(e)
+                android.util.Log.w("Wearhyst", "Watch bridge query failed: $detail", e)
+                error=R.string.bridge_unavailable;errorDetail=detail
+                notice(error, detail)
+                return@launch
             }
             open(status,epoch)
         } catch(e:CancellationException){throw e}
@@ -611,7 +631,7 @@ class Home(val app:Application):AndroidViewModel(app) {
             catch(_:Exception){markLost(epoch);return}
             markConnected(epoch,fresh)
         } catch(e:CancellationException){throw e}
-        catch(_:Exception) {markLost(epoch);error=R.string.invalid_catalog;notice(error);return}
+        catch(e:Exception) {markLost(epoch);reportFailure(R.string.invalid_catalog, e, showOnScreen = true);return}
         refreshKey()
         checkUpdate()
     }
@@ -687,11 +707,16 @@ class Home(val app:Application):AndroidViewModel(app) {
                 release=io {library.latest(repo,revision)}
                 if(force && release==null)Toast.makeText(app,R.string.catalogue_current,Toast.LENGTH_SHORT).show()
             }catch(e:CancellationException){throw e}
-            catch(_:Exception){if(force)notice(R.string.update_error)}
+            catch(e:Exception){
+                val ui = classifyFailure(R.string.update_error, e)
+                android.util.Log.w("Wearhyst", "Catalogue update check failed: ${ui.detail}", e)
+                if(force)notice(ui.titleRes, ui.detail)
+            }
             finally {checkingUpdate=false}
         }
     }
     fun update(r:Release)=launch(R.string.loading,R.string.invalid_catalog) {
+        clearError()
         release=null
         val status = watch
         val fresh = io { library.stage(r) { work = Work(R.string.loading, it) } }
@@ -1069,7 +1094,8 @@ class Home(val app:Application):AndroidViewModel(app) {
                 notice(if(batch.auto)R.string.resume_paused else R.string.resume_uncertain)
             }else {
                 cancelBatch()
-                notice(failed)
+                android.util.Log.w("Wearhyst", "Install batch failed", e)
+                notice(failed, formatErrorDetail(e))
             }
         } finally {
             if(done>0 && resumeBatch!==batch)completed=batch.index
@@ -1125,7 +1151,10 @@ class Home(val app:Application):AndroidViewModel(app) {
         try { fingerprint=io {
             MessageDigest.getInstance("SHA-256").digest(vault.identity().certificates.first().encoded)
                 .joinToString(":"){"%02X".format(it)}
-        }} catch(e:Exception){notice(R.string.key_error)}
+        }} catch(e:Exception){
+            android.util.Log.w("Wearhyst", "Failed to read signing key", e)
+            notice(R.string.key_error, formatErrorDetail(e))
+        }
     }
     fun keyFile(uri:Uri,export:Boolean,pass:CharArray)=launch(R.string.key,R.string.key_error){
         try {

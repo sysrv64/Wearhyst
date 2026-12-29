@@ -370,13 +370,22 @@ internal fun SettingsPages(
                                             }
                                         }
                                     }
-                                    if (h.error != 0)
+                                    if (h.error != 0) {
                                         Text(
                                             s(h.error),
                                             Modifier.padding(12.dp),
                                             style = type.bodyMedium,
                                             color = colors.onSurfaceVariant,
                                         )
+                                        h.errorDetail?.takeIf { it.isNotBlank() }?.let { detail ->
+                                            Text(
+                                                stringResource(R.string.error_detail_label, detail),
+                                                Modifier.padding(horizontal = 12.dp),
+                                                style = type.bodySmall,
+                                                color = colors.error,
+                                            )
+                                        }
+                                    }
                                 } else {
                                     Group(s(R.string.watch))
                                     Surface(

@@ -255,7 +255,7 @@ private fun Gate(h: Home) {
             color = colors.onSurfaceVariant,
         )
         if (h.work == null) {
-            if (h.error != 0)
+            if (h.error != 0) {
                 Text(
                     s(h.error),
                     Modifier.padding(vertical = 8.dp),
@@ -263,6 +263,22 @@ private fun Gate(h: Home) {
                     textAlign = TextAlign.Center,
                     color = colors.error,
                 )
+                h.errorDetail?.takeIf { it.isNotBlank() }?.let { detail ->
+                    Surface(
+                        shape = RoundedCornerShape(16.dp),
+                        color = colors.errorContainer.copy(alpha = 0.6f),
+                        modifier = Modifier.padding(bottom = 12.dp).testTag("gate-error-detail"),
+                    ) {
+                        Text(
+                            stringResource(R.string.error_detail_label, detail),
+                            Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                            style = type.bodySmall,
+                            textAlign = TextAlign.Center,
+                            color = colors.onErrorContainer,
+                        )
+                    }
+                }
+            }
             Button(onClick = h::loadCatalogue, modifier = Modifier.heightIn(min = 52.dp)) {
                 Glyph(R.drawable.i_refresh)
                 Spacer(Modifier.width(6.dp))
