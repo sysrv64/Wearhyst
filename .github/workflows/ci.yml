@@ -95,6 +95,7 @@ jobs:
           if [[ "$HAS_CATALOGUE" == "true" ]]; then
             bash ./gradlew --no-daemon --max-workers=2 \
               -Dorg.gradle.jvmargs='-Xmx3072m -Dfile.encoding=UTF-8' \
+              -Drobolectric.dependency.repo.url=https://maven-central.storage-download.googleapis.com/maven2 \
               -Pkotlin.compiler.execution.strategy=in-process \
               -I scripts/screenshot-tests.gradle \
               :phone:testDebugUnitTest
@@ -113,6 +114,7 @@ jobs:
           EOF
             bash ./gradlew --no-daemon --max-workers=2 \
               -Dorg.gradle.jvmargs='-Xmx3072m -Dfile.encoding=UTF-8' \
+              -Drobolectric.dependency.repo.url=https://maven-central.storage-download.googleapis.com/maven2 \
               -Pkotlin.compiler.execution.strategy=in-process \
               -I scripts/screenshot-tests.gradle \
               -I "$RUNNER_TEMP/no-catalogue-filter.gradle" \
