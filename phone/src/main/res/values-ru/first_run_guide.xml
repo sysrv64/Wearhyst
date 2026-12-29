@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="guide_label">Добро пожаловать в Wearhyst</string>
+    <string name="guide_step">Шаг %1$d из %2$d</string>
+    <string name="guide_continue">Продолжить</string>
+    <string name="guide_finish">Начать</string>
+    <string name="guide_save_failed">Не удалось сохранить прогресс. Повторите попытку.</string>
+    <string name="guide_catalogue_title">Настройте часы под себя</string>
+    <string name="guide_catalogue_intro">Откройте каталог свободных циферблатов, выберите подходящий и соберите его для своих часов.</string>
+    <string name="guide_catalogue_compat_title">Совместимость</string>
+    <string name="guide_catalogue_compat_body">Wearhyst выбирает поддерживаемую часами версию Watch Face Format (WFF). Некоторые дизайны требуют новой версии и могут быть недоступны на старых часах.</string>
+    <string name="guide_catalogue_browse_title">Каталог без подключения</string>
+    <string name="guide_catalogue_browse_body">Просматривайте превью и фильтруйте по стилю. Пакет циферблата скачивается и собирается для установки.</string>
+    <string name="guide_push_title">Установка через Push</string>
+    <string name="guide_push_intro">На совместимых часах Push устанавливает циферблаты через системный механизм.</string>
+    <string name="guide_push_quota_title">Количество слотов ограничено</string>
+    <string name="guide_push_quota_body">Количество доступных слотов Push определяет Wear OS. Лимит может различаться по устройствам и версиям системы; Wearhyst не может его увеличить.</string>
+    <string name="guide_push_manage_title">Управляйте установленными</string>
+    <string name="guide_push_manage_body">В разделе On Watch можно посмотреть установленные циферблаты и освободить ненужные слоты. Обычные обновления могут использовать текущую установку.</string>
+    <string name="guide_connect_title">Подключите часы</string>
+    <string name="guide_connect_intro">Перед отправкой циферблата выберите поддерживаемый способ подключения.</string>
+    <string name="guide_connect_push_title">Приложение-компаньон</string>
+    <string name="guide_connect_push_body">Для Push установите Wearhyst-компаньон на совместимые часы и подключитесь через Wearhyst. Обновляйте оба приложения и дождитесь восстановления связи.</string>
+    <string name="guide_connect_adb_title">Беспроводной ADB</string>
+    <string name="guide_connect_adb_body">Для совместимых часов беспроводная отладка — альтернативный вариант. Сначала используйте код и порт сопряжения часов, затем отдельный порт подключения. Используйте собственные часы в доверенной сети и отключайте отладку, когда она больше не нужна.</string>
+    <string name="guide_install_title">Персонализация</string>
+    <string name="guide_install_intro">Выберите циферблат, настройте доступные параметры, отправьте сборку и выберите установленный циферблат на часах.</string>
+    <string name="guide_install_customize_title">Стили и осложнения</string>
+    <string name="guide_install_customize_body">Палитры и осложнения зависят от дизайна, версии формата и источников данных на часах. Можно использовать и системный редактор циферблата.</string>
+    <string name="guide_install_reinstall_title">Обновление или переустановка</string>
+    <string name="guide_install_reinstall_body">Обновление может сохранить текущий стиль. Переустановка удаляет прежнюю установку и может сбросить её настройки на часах. Прежде чем заменить циферблат, прочитайте предупреждение.</string>
+    <string name="guide_data_title">Живые циферблаты</string>
+    <string name="guide_data_intro">Совместимые циферблаты могут получать актуальные значения с телефона и приложения-компаньона, вместо повторного ручного ввода времени.</string>
+    <string name="guide_data_sources_title">Выберите источники</string>
+    <string name="guide_data_sources_body">Включайте в настройках Wearhyst только нужные источники. Поддерживаемые сведения навигации или расписания передаются, только если они доступны и разрешены; сторонние приложения могут предоставлять не все данные.</string>
+    <string name="guide_data_stale_title">Когда часы вне сети</string>
+    <string name="guide_data_stale_body">Для актуальных значений нужен работающий источник и связь. Если свежие данные недоступны, совместимые циферблаты показывают резервное состояние вместо выдуманных показаний.</string>
+    <string name="guide_notifications_help">Необязательно: разрешите уведомления о состоянии установки Wearhyst и связи с часами. Это не даёт доступа к уведомлениям других приложений.</string>
+    <string name="guide_notifications_enable">Разрешить уведомления о статусе</string>
+</resources>

@@ -1,0 +1,31 @@
+Wearhyst
+Copyright (c) 2026 kerneldroid (sysrv64) and contributors.
+SPDX-License-Identifier: Apache-2.0
+The independent Android applications, Awa, FastWWF, Tuck, Pack adapters
+and catalogue client are distributed under the Apache License 2.0.
+Original toolkit notices are under Licenses/ and tools/.
+Material Symbols Rounded icons, Copyright Google LLC, Apache License 2.0.
+Source https://fonts.google.com/icons. SVG paths converted to VectorDrawable.
+The companion catalogue is a separate collection under GPL-3.0-or-later
+with third-party fonts and artwork under their respective licenses.
+Sources and notices accompany the distribution in wearos-catalogue.
+Google Play services and Android SDK components retain their own terms.
+
+Wireless ADB modules adapted from https://github.com/kerneldroid/WearBox
+Copyright (c) 2026 WearBox contributors. Apache-2.0.
+Modified for the public Conscrypt API, TLS-only transport, sync flow control
+and shell result handling. Pairing and ADB identity are separate from APK signing.
+
+Wear Runtime (independent Apache-2.0 source) uses AndroidX Wear watchface complication data-source and ProtoLayout expression APIs. Their Apache-2.0 license notices remain in upstream build dependencies.
+Settings navigation is an independent Material 3 implementation inspired by public Tomato (nsh07) screenshots. No GPL source code from Tomato was copied or linked.
+
+Verity host-only WebP decoder: TwelveMonkeys ImageIO 3.15.3, BSD-3-Clause.
+See Licenses/Verity/ for the original license; no Android runtime linkage.
+
+Apache XML Commons XML APIs 1.4.01 supplies XML interfaces missing from Android
+for the phone validator (Apache-2.0, W3C DOM and SAX terms).
+Source: https://xml.apache.org/commons/. Original notices in Licenses/ValidatorXml/.
+Eclipse PsychoPath XPath 2.0 Processor, OGC CITE distribution
+1.1.5-738bb7b85d, Eclipse Public License 1.0. Complete corresponding
+source and artifact hashes: Licenses/ValidatorXml/xpath20/SOURCE.md.
+CUP and ICU4J license notices: Licenses/ValidatorXml/icu-cup/.

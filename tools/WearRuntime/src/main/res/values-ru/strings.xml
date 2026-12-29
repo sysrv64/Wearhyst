@@ -1,0 +1,21 @@
+<resources>
+    <string name="runtime_countdown">Обратный отсчёт</string>
+    <string name="runtime_instruction">Выберите дату и местное время: от одной минуты до 30 дней.</string>
+    <string name="runtime_save">Сохранить</string>
+    <string name="runtime_preview">Предпросмотр обратного отсчёта</string>
+    <string name="runtime_remaining_pattern">Осталось: ^1</string>
+    <string name="runtime_range_error">Выберите время от одной минуты до 30 дней вперёд.</string>
+    <string name="runtime_ambiguous">Это местное время неоднозначно или пропущено. Выберите другое.</string>
+    <string name="runtime_zone_changed">Часовой пояс изменился. Проверьте выбор и сохраните снова.</string>
+    <string name="runtime_store_error">Не удалось сохранить отсчёт. Попробуйте снова.</string>
+    <string name="live_journey">Поездка с телефона</string>
+    <string name="live_deadline">Событие с телефона</string>
+    <string name="live_route_label">МАРШР</string>
+    <string name="live_time_label">ВРЕМЯ</string>
+    <string name="live_eta_label">ПРИБ</string>
+    <string name="live_event_label">СОБЫТ</string>
+    <string name="live_route_desc">Прогресс навигации</string>
+    <string name="live_time_desc">Оценка прошедшего времени поездки</string>
+    <string name="live_eta_desc">До предполагаемого прибытия</string>
+    <string name="live_event_desc">Следующее событие календаря</string>
+</resources>

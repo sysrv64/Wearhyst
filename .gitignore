@@ -1,0 +1,39 @@
+**/build/
+**/.gradle/
+**/target/
+**/.idea/
+**/.cxx/
+**/local.properties
+**/*.apk
+**/*.aab
+**/*.keystore
+**/*.jks
+**/*.p12
+**/*.so
+**/*.jar
+**/__pycache__/
+**/.kotlin/
+**/*.pem
+**/*.whc
+**/*.whk
+!gradle/wrapper/gradle-wrapper.jar
+
+# Owner-only signing materials
+/keys/
+owner-password.txt
+
+# Local logs and credentials
+*.log
+*.log.*
+*.hprof
+*.trace
+.env
+.env.*
+*.key
+*.pfx
+
+# Generated test output (keep executable test sources)
+/qa/**/*.json
+/qa/**/*.md
+/tools/Tuck/qa/*.json
+/tools/Tuck/qa/*.md

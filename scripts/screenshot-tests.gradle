@@ -1,0 +1,15 @@
+// SPDX-License-Identifier: Apache-2.0
+// Host-only test execution; nothing changes production dependencies or APKs.
+allprojects {
+    tasks.withType(org.gradle.api.tasks.testing.Test).configureEach {
+        maxParallelForks = 1
+        forkEvery = 1
+        maxHeapSize = '1536m'
+        systemProperty 'robolectric.dependency.repo.url', 'https://repo.maven.apache.org/maven2'
+        systemProperty 'user.timezone', 'UTC'
+        testLogging {
+            events 'passed', 'failed', 'skipped'
+            exceptionFormat 'full'
+        }
+    }
+}

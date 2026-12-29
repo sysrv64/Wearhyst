@@ -1,0 +1,13 @@
+<resources><string name="ready">Open Wearhyst on your phone to choose a watch face.</string>
+    <string name="checking">Checking watch support…</string>
+    <string name="phone_missing">Watch Face Push is available. Connect your watch to an Android phone and open Wearhyst there.</string>
+    <string name="bridge_error">Watch Face Push is unavailable. Check Wear OS and Google Play services, then reopen Wearhyst.</string>
+    <string name="live_paused">Phone data paused on this watch.</string>
+    <string name="live_ready">Live phone data available.</string>
+    <string name="live_waiting">Waiting for authorized phone data.</string>
+    <string name="live_pause">Pause phone data</string>
+    <string name="live_allow">Allow phone data</string>
+    <string name="live_reset_phone">Reset phone link</string>
+    <string name="live_reset_confirm">Clear the live-data link and allow a newly authorized phone to connect?</string>
+    <string name="live_save_error">Could not save live-data settings.</string>
+</resources>

@@ -1,0 +1,21 @@
+<resources>
+    <string name="runtime_countdown">倒计时</string>
+    <string name="runtime_instruction">请选择一分钟至30天后的本地日期和时间。</string>
+    <string name="runtime_save">保存</string>
+    <string name="runtime_preview">倒计时预览</string>
+    <string name="runtime_remaining_pattern">剩余时间：^1</string>
+    <string name="runtime_range_error">请选择一分钟至30天后的时间。</string>
+    <string name="runtime_ambiguous">此本地时间不明确或不存在。请选择其他时间。</string>
+    <string name="runtime_zone_changed">时区已变更。请检查选择并重新保存。</string>
+    <string name="runtime_store_error">无法保存此倒计时。请重试。</string>
+    <string name="live_journey">手机行程</string>
+    <string name="live_deadline">手机日程</string>
+    <string name="live_route_label">路线</string>
+    <string name="live_time_label">时间</string>
+    <string name="live_eta_label">到达</string>
+    <string name="live_event_label">日程</string>
+    <string name="live_route_desc">导航报告的进度</string>
+    <string name="live_time_desc">预计行程时间进度</string>
+    <string name="live_eta_desc">预计到达倒计时</string>
+    <string name="live_event_desc">下一个定时日历事件</string>
+</resources>

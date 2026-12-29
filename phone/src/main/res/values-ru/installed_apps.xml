@@ -1,0 +1,13 @@
+<resources>
+    <string name="installed_on_watch">На часах</string>
+    <string name="installed_uninstall_all">Удалить все</string>
+    <string name="installed_apps">Приложения</string>
+    <string name="installed_app_info">О приложении</string>
+    <string name="installed_search">Поиск установленных приложений</string>
+    <string name="installed_no_results">Нет подходящих приложений</string>
+    <string name="installed_uninstall">Удалить</string>
+    <string name="installed_package_name">Имя пакета</string>
+    <string name="installed_management">Управление</string>
+    <string name="installed_not_present">Больше не установлено</string>
+    <string name="installed_old_protocol">Это подключение позволяет удалить все приложения Wearhyst вместе, но не по отдельности.</string>
+</resources>

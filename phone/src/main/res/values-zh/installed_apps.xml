@@ -1,0 +1,13 @@
+<resources>
+    <string name="installed_on_watch">手表上</string>
+    <string name="installed_uninstall_all">全部卸载</string>
+    <string name="installed_apps">应用</string>
+    <string name="installed_app_info">应用信息</string>
+    <string name="installed_search">搜索已安装应用</string>
+    <string name="installed_no_results">未找到匹配的应用</string>
+    <string name="installed_uninstall">卸载</string>
+    <string name="installed_package_name">软件包名称</string>
+    <string name="installed_management">管理</string>
+    <string name="installed_not_present">已不再安装</string>
+    <string name="installed_old_protocol">此连接支持批量移除所有 Wearhyst 应用，但不支持单独移除。</string>
+</resources>

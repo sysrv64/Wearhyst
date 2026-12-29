@@ -1,0 +1,13 @@
+<resources><string name="ready">Откройте Wearhyst на телефоне и выберите циферблат.</string>
+    <string name="checking">Проверка поддержки часов…</string>
+    <string name="phone_missing">Watch Face Push доступен. Подключите часы к телефону Android и откройте на нём Wearhyst.</string>
+    <string name="bridge_error">Watch Face Push недоступен. Проверьте Wear OS и сервисы Google Play, затем откройте Wearhyst.</string>
+    <string name="live_paused">Данные телефона отключены на часах.</string>
+    <string name="live_ready">Данные телефона доступны.</string>
+    <string name="live_waiting">Ожидание разрешённых данных телефона.</string>
+    <string name="live_pause">Отключить данные</string>
+    <string name="live_allow">Разрешить данные</string>
+    <string name="live_reset_phone">Сбросить связь</string>
+    <string name="live_reset_confirm">Очистить связь с источником данных и разрешить подключение нового телефона?</string>
+    <string name="live_save_error">Не удалось сохранить настройки данных.</string>
+</resources>

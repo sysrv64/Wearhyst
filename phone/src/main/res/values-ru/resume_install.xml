@@ -1,0 +1,7 @@
+<resources>
+    <string name="resume_paused">Установка приостановлена. Продолжится после подключения.</string>
+    <string name="resume_uncertain">Результат установки не подтверждён. Нажмите «Продолжить», чтобы повторить оставшийся шаг.</string>
+    <string name="resume_install">Продолжить установку</string>
+    <string name="resume_progress">Пауза · установлено %1$d/%2$d</string>
+    <string name="resume_changed">APK изменился после прерванной отправки. Возобновление отменено; выберите циферблат заново для установки.</string>
+</resources>

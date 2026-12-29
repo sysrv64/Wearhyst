@@ -1,0 +1,17 @@
+[package]
+name = "fastwwf-pack-native"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+
+[lib]
+name = "fastwwf_pack"
+crate-type = ["cdylib"]
+
+[dependencies]
+jni = "=0.21.1"
+pack-api = { path = "vendor/pack/pack-api" }
+
+[profile.release]
+panic = "unwind"
+strip = "symbols"

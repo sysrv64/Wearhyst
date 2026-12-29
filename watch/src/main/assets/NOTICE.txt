@@ -1,0 +1,12 @@
+Wearhyst
+The independent Android applications, Awa, FastWWF, Tuck, Pack adapters
+and catalogue client are distributed under the Apache License 2.0.
+Original toolkit notices are under Licenses/ and tools/.
+Material Symbols Rounded icons, Copyright Google LLC, Apache License 2.0.
+Source https://fonts.google.com/icons. SVG paths converted to VectorDrawable.
+The companion catalogue is a separate collection under GPL-3.0-or-later
+with third-party fonts and artwork under their respective licenses.
+Sources and notices accompany the distribution in wearos-catalogue.
+Google Play services and Android SDK components retain their own terms.
+
+Wear Runtime (independent Apache-2.0 source) uses AndroidX Wear watchface complication data-source and ProtoLayout expression APIs. Their Apache-2.0 license notices remain in upstream build dependencies.

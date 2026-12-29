@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_data_title">实时数据</string>
+    <string name="live_data_summary">可选日历和导航同步</string>
+    <string name="live_data_privacy">默认关闭。仅向选定的手表发送事件时间、预计到达时间和已报告的进度。不发送或存储标题、位置或通知文字。Google Play 服务可能通过 Google 服务器中继消息。</string>
+    <string name="live_data_target">选定的手表</string>
+    <string name="live_data_requires_push">请先连接安装了新版 Push 配套应用的手表。</string>
+    <string name="live_data_disabled">同步已关闭。</string>
+    <string name="live_data_synced">上次传输已确认。</string>
+    <string name="live_data_waiting">尚未确认。手表上的数据将自动过期。</string>
+    <string name="live_data_ready">等待同步。</string>
+    <string name="live_data_enable">为此手表启用</string>
+    <string name="live_data_disable">关闭</string>
+    <string name="live_data_sync">立即同步</string>
+    <string name="live_data_calendar">下一日历事件</string>
+    <string name="live_data_calendar_detail">仅读取未来 24 小时内下一项定时事件的开始和结束时间。不含全天、取消、拒绝和隐藏日历中的事件。</string>
+    <string name="live_data_permission_revoked">权限不可用，不会共享此来源的数据。</string>
+    <string name="live_data_nav">导航</string>
+    <string name="live_data_nav_detail">请选择一个导航应用。Android 授予广泛通知访问权限，但 Wearhyst 仅读取该应用的导航常驻通知以及结构化进度、倒计时或可明确识别的 Google Maps 到达时间摘要。并非每个应用都提供这些字段。预计时间并不代表路线距离。</string>
+    <string name="live_data_manage_access">管理通知访问</string>
+    <string name="live_data_grant_access">授予通知访问权限</string>
+    <string name="live_data_none">无</string>
+</resources>

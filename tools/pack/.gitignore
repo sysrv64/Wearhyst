@@ -1,0 +1,7 @@
+/build/
+/android/build/
+/native/target/
+/native/vendor/
+*.apk
+*.aar
+*.so

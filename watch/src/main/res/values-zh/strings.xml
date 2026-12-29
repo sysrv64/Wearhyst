@@ -1,0 +1,13 @@
+<resources><string name="ready">请在手机上打开 Wearhyst 选择表盘。</string>
+    <string name="checking">正在检查手表支持情况…</string>
+    <string name="phone_missing">支持 Watch Face Push。请将手表连接到 Android 手机并在手机上打开 Wearhyst。</string>
+    <string name="bridge_error">Watch Face Push 不可用。请检查 Wear OS 和 Google Play 服务，然后重新打开 Wearhyst。</string>
+    <string name="live_paused">此手表已暂停手机数据。</string>
+    <string name="live_ready">手机实时数据可用。</string>
+    <string name="live_waiting">正在等待已授权的手机数据。</string>
+    <string name="live_pause">暂停手机数据</string>
+    <string name="live_allow">允许手机数据</string>
+    <string name="live_reset_phone">重置手机连接</string>
+    <string name="live_reset_confirm">清除实时数据连接并允许新授权的手机连接？</string>
+    <string name="live_save_error">无法保存实时数据设置。</string>
+</resources>

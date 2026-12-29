@@ -1,0 +1,148 @@
+name: Refresh manager screenshots
+
+on:
+  workflow_dispatch:
+    inputs:
+      catalogue_tag:
+        description: 'Optional published catalogue release tag (empty = latest stable)'
+        type: string
+        default: ''
+      catalogue_asset:
+        description: 'Optional exact wearhyst-<revision>.whc asset name'
+        type: string
+        default: ''
+      catalogue_sha256:
+        description: 'Optional pinned SHA-256 of the signed catalogue asset'
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: manager-screenshots-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  render:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Test screenshot input and output guards
+        run: python3 scripts/test-screenshot-gallery.py
+      - name: Fetch and verify signed public catalogue
+        env:
+          CATALOGUE_TAG: ${{ inputs.catalogue_tag }}
+          CATALOGUE_ASSET: ${{ inputs.catalogue_asset }}
+          CATALOGUE_SHA256: ${{ inputs.catalogue_sha256 }}
+        run: |
+          set -euo pipefail
+          python3 scripts/fetch-screenshot-catalogue.py "$RUNNER_TEMP/catalogue.whc" \
+            --tag "$CATALOGUE_TAG" --asset "$CATALOGUE_ASSET" --sha256 "$CATALOGUE_SHA256"
+      - name: Provision Android SDK and JDK 21
+        run: |
+          set -euo pipefail
+          test -x "$JAVA_HOME_21_X64/bin/java"
+          export JAVA_HOME="$JAVA_HOME_21_X64"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          echo "JAVA_HOME=$JAVA_HOME" >> "$GITHUB_ENV"
+          echo "$JAVA_HOME/bin" >> "$GITHUB_PATH"
+          sdkmanager --install 'platforms;android-37.0' 'platforms;android-37.2' 'build-tools;37.0.0'
+          test -f "$ANDROID_HOME/platforms/android-37.2/android.jar"
+          test -x "$ANDROID_HOME/build-tools/37.0.0/aapt2"
+      - name: Capture actual manager UI using Compose host tests
+        env:
+          SCREEN_DIR: ${{ runner.temp }}/manager-captures
+          WEARHYST_CATALOGUE_FILE: ${{ runner.temp }}/catalogue.whc
+          TZ: UTC
+          LANG: C.UTF-8
+        run: |
+          set -euo pipefail
+          # Work in a disposable checkout with the existing production public
+          # trust anchor unchanged. Tests open only the staged verified data;
+          # no watch, network installation, APK signing or private key is used.
+          QA_COPY="$RUNNER_TEMP/manager-screenshot-source"
+          mkdir -p "$QA_COPY" "$SCREEN_DIR"
+          git archive HEAD | tar -x -C "$QA_COPY"
+          cd "$QA_COPY"
+          unset WEARHYST_STORE WEARHYST_PASSWORD
+          bash ./gradlew --no-daemon --max-workers=2 \
+            -Dorg.gradle.jvmargs='-Xmx2600m -Dfile.encoding=UTF-8' \
+            -Pkotlin.compiler.execution.strategy=in-process \
+            -I scripts/screenshot-tests.gradle :phone:testDebugUnitTest \
+            --tests studio.sysrv.wearhyst.CatalogueOfflineUiTest \
+            --tests studio.sysrv.wearhyst.PaletteEditorUiTest \
+            --tests studio.sysrv.wearhyst.BuildModeUiTest
+      - name: Encode the five lossless README screenshots
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/libwebp.tar.gz"
+          curl -fsSL --retry 3 --connect-timeout 20 --max-time 120 \
+            https://storage.googleapis.com/downloads.webmproject.org/releases/webp/libwebp-1.6.0-linux-x86-64.tar.gz \
+            -o "$archive"
+          echo "1c5ffab71efecefa0e3c23516c3a3a1dccb45cc310ae1095c6f14ae268e38067  $archive" | sha256sum -c -
+          tar -xzf "$archive" -C "$RUNNER_TEMP" \
+            libwebp-1.6.0-linux-x86-64/bin/cwebp libwebp-1.6.0-linux-x86-64/bin/dwebp
+          python3 scripts/screenshot-gallery.py render "$RUNNER_TEMP/manager-captures" \
+            "$RUNNER_TEMP/manager-gallery" docs/screenshots \
+            "$RUNNER_TEMP/libwebp-1.6.0-linux-x86-64/bin" "$RUNNER_TEMP/catalogue.whc"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: manager-screenshot-gallery
+          path: ${{ runner.temp }}/manager-gallery/
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    needs: render
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: manager-screenshot-gallery
+          path: ${{ runner.temp }}/manager-gallery
+      - name: Update only the reviewed screenshot paths
+        run: |
+          set -euo pipefail
+          # Do not overwrite a branch that changed while the captures ran.
+          git fetch --no-tags origin "$GITHUB_REF_NAME"
+          if [[ "$(git rev-parse FETCH_HEAD)" != "$GITHUB_SHA" ]]; then
+            echo "Default branch moved during screenshot generation. Please rerun."
+            exit 1
+          fi
+          python3 scripts/screenshot-gallery.py install "$RUNNER_TEMP/manager-gallery" docs/screenshots
+          git add -- docs/screenshots/catalogue.webp docs/screenshots/filters.webp \
+            docs/screenshots/detail.webp docs/screenshots/palette.webp docs/screenshots/economy.webp
+          if git diff --cached --quiet; then
+            echo "README screenshots are unchanged."
+            exit 0
+          fi
+          python3 - <<'PYTHON'
+          import subprocess
+          allowed = {
+              b"docs/screenshots/" + name + b".webp"
+              for name in (b"catalogue", b"filters", b"detail", b"palette", b"economy")
+          }
+          actual = set(subprocess.check_output(
+              ["git", "diff", "--cached", "--name-only", "-z"]
+          ).rstrip(b"\0").split(b"\0"))
+          if not actual or not actual <= allowed:
+              raise SystemExit("Refusing unexpected staged screenshot paths")
+          PYTHON
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -c core.hooksPath=/dev/null commit -m "Refresh manager screenshots"
+          git push origin "HEAD:refs/heads/$GITHUB_REF_NAME"

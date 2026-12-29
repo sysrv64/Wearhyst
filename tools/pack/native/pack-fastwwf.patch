@@ -1,0 +1,310 @@
+diff --git a/pack-api/src/lib.rs b/pack-api/src/lib.rs
+index 55b09a5..f8ccff4 100644
+--- a/pack-api/src/lib.rs
++++ b/pack-api/src/lib.rs
+@@ -48,7 +48,7 @@ use std::io::{BufReader, Cursor};
+ use deku::DekuContainerWrite;
+ use pack_asset_compiler::{
+     resource_external_types::ResChunk, resource_internal_types::Resource,
+-    resource_table::construct_resource_table, strings_xml_parser::parse_strings_xml,
++    resource_table::{construct_resource_table, construct_resource_table_localized}, strings_xml_parser::parse_strings_xml,
+     xml_file::xml_to_res_chunk
+ };
+ use pack_sign::v1_signing::add_v1_signature_files;
+@@ -76,12 +76,22 @@ pub struct Package {
+ ///
+ /// The APK is built in-memory without using the local filesystem.
+ pub fn compile_apk(package: &Package) -> Result<Vec<u8>> {
++    compile_apk_with_assets(package, &[])
++}
++
++/// FastWWF Android extensions: root assets and simple locale/nodpi resources.
++pub fn compile_apk_with_assets(package: &Package, assets: &[(String, Vec<u8>)]) -> Result<Vec<u8>> {
+     let mut resources = vec![];
++    let mut localized = vec![];
+     // Look for strings.xml and parse it if present
+     for res in &package.resources {
+         if res.subdirectory == "values" && res.name == "strings.xml" {
+             let mut string_cur = Cursor::new(&res.contents);
+             resources.extend(parse_strings_xml(&mut string_cur));
++        } else if res.subdirectory.starts_with("values-") && res.name == "strings.xml" {
++            let language = res.subdirectory.trim_start_matches("values-").to_string();
++            let mut string_cur = Cursor::new(&res.contents);
++            localized.push((language, parse_strings_xml(&mut string_cur)));
+         } else {
+             resources.push(Resource::File(res.clone()));
+         }
+@@ -99,7 +109,7 @@ pub fn compile_apk(package: &Package) -> Result<Vec<u8>> {
+     )?);
+ 
+     // Generate the resources.arsc file
+-    let resource_table_res_chunk = construct_resource_table(&package_name, &mut resources)?;
++    let resource_table_res_chunk = construct_resource_table_localized(&package_name, &mut resources, &localized)?;
+     // Add it to the APK
+     apk_files.push(res_to_apk_file(
+         "resources.arsc".into(),
+@@ -117,6 +127,9 @@ pub fn compile_apk(package: &Package) -> Result<Vec<u8>> {
+         }
+     }
+ 
++    for (path, data) in assets {
++        apk_files.push(pack_zip::File { path: path.clone(), data: data.clone() });
++    }
+     let mut zip_buf = vec![];
+     let zip_buf_cursor = Cursor::new(&mut zip_buf);
+     pack_zip::zip_apk(&apk_files, zip_buf_cursor)?;
+diff --git a/pack-asset-compiler/src/lib.rs b/pack-asset-compiler/src/lib.rs
+index 81c6562..912705e 100644
+--- a/pack-asset-compiler/src/lib.rs
++++ b/pack-asset-compiler/src/lib.rs
+@@ -29,14 +29,14 @@ pub fn generate_res_chunk<T: DekuContainerWrite>(
+     chunk_type: ChunkType,
+     data: T,
+     extra_header_size: u16,
+-    extra_chunk_size: u16
++    extra_chunk_size: u32
+ ) -> Result<ResChunk> {
+     let data_bytes = data.to_bytes()?;
+     let data = ResChunk {
+         header: ResChunkHeader {
+             chunk_type,
+             header_size: 0x08 + extra_header_size,
+-            chunk_size: 0x08 + extra_chunk_size as u32 + data_bytes.len() as u32
++            chunk_size: 0x08 + extra_chunk_size + data_bytes.len() as u32
+         },
+         data: data_bytes
+     };
+diff --git a/pack-asset-compiler/src/resource_internal_types.rs b/pack-asset-compiler/src/resource_internal_types.rs
+index 057d6ff..fa64168 100644
+--- a/pack-asset-compiler/src/resource_internal_types.rs
++++ b/pack-asset-compiler/src/resource_internal_types.rs
+@@ -98,6 +98,7 @@ impl Resource {
+     /// Returns the directory after `res/` in which this resource resides, eg. `drawable`.
+     pub fn get_subdirectory(&self) -> &str {
+         match self {
++            Resource::File(file) if file.subdirectory == "drawable-nodpi" => "drawable",
+             Resource::File(file) => &file.subdirectory[..],
+             // String resources live in values/strings.xml
+             // But they get reported in the APK as "string"
+diff --git a/pack-asset-compiler/src/resource_table.rs b/pack-asset-compiler/src/resource_table.rs
+index caa772f..3d60f5b 100644
+--- a/pack-asset-compiler/src/resource_table.rs
++++ b/pack-asset-compiler/src/resource_table.rs
+@@ -32,6 +32,16 @@ const USER_PACKAGE_MAGIC: u32 = 0x7F;
+ pub fn construct_resource_table(
+     package_name: &str,
+     resources: &mut [Resource]
++) -> Result<ResChunk> {
++    construct_resource_table_localized(package_name, resources, &[])
++}
++
++/// FastWWF limited qualifier extension: two-letter language strings with default keys,
++/// and one density class per drawable type (default or nodpi; mixed rejected).
++pub fn construct_resource_table_localized(
++    package_name: &str,
++    resources: &mut [Resource],
++    localized: &[(String, Vec<Resource>)],
+ ) -> Result<ResChunk> {
+     let res_types = get_unique_res_types(resources);
+     let res_buckets = get_res_type_buckets(resources);
+@@ -45,10 +55,25 @@ pub fn construct_resource_table(
+     // Add a header for the table we're about to construct
+     data.extend(TableHeaderChunk { package_count: 1 }.to_bytes()?);
+ 
+-    let path_strings: Vec<String> = resources
++    let mut path_strings: Vec<String> = resources
+         .iter()
+         .map(|res| res.get_string_pool_string())
+         .collect();
++    // Localized strings share the same type/entry IDs and key pool. Their translated values
++    // are appended to the global value pool and addressed by the qualifier's type chunk.
++    let mut locale_indexes: Vec<(String, HashMap<String, u32>)> = vec![];
++    for (language, strings) in localized {
++        let mut indexes = HashMap::new();
++        for string in strings {
++            let key = string.get_name().to_string();
++            if !resources.iter().any(|r| r.get_subdirectory() == "string" && r.get_name() == key) || indexes.contains_key(&key) {
++                return Err(PackError::Cli(format!("Localized key has no unique default: {key}")));
++            }
++            indexes.insert(key, path_strings.len() as u32);
++            path_strings.push(string.get_string_pool_string());
++        }
++        locale_indexes.push((language.clone(), indexes));
++    }
+     let path_string_pool = construct_string_pool(&path_strings)?.to_bytes()?;
+     data.extend(path_string_pool);
+ 
+@@ -61,6 +86,13 @@ pub fn construct_resource_table(
+         // This is 1-based
+         let res_type_id = i as u8 + 1;
+         let entry_count = res_buckets.get(res_type).unwrap().len() as u32;
++        let start_entry = absolute_entry;
++        let bucket = &resources[start_entry as usize..(start_entry + entry_count) as usize];
++        let nodpi = res_type == "drawable" && bucket.iter().any(|r| matches!(r, Resource::File(f) if f.subdirectory == "drawable-nodpi"));
++        if nodpi && bucket.iter().any(|r| matches!(r, Resource::File(f) if f.subdirectory != "drawable-nodpi")) {
++            return Err(PackError::Cli("Mixed default and nodpi drawables are unsupported".into()));
++        }
++        let change_flags = if nodpi { 0x1000 } else if res_type == "string" && !locale_indexes.is_empty() { 4 } else { 0 };
+         // Generate a TableTypeSpec for each resouce type
+         let type_spec = TableTypeSpecChunk {
+             id: res_type_id,
+@@ -68,7 +100,7 @@ pub fn construct_resource_table(
+             // Reserved 0
+             types_count: 0,
+             entry_count,
+-            configuration_change_flags: vec![0; entry_count as usize]
++            configuration_change_flags: vec![change_flags; entry_count as usize]
+         };
+         res_type_data
+             .extend(generate_res_chunk(ChunkType::TableTypeSpec, type_spec, 8, 0)?.to_bytes()?);
+@@ -95,6 +127,9 @@ pub fn construct_resource_table(
+             entry_data.extend(entry.to_bytes()?);
+             absolute_entry += 1;
+         }
++        let mut config = [0u8; 60];
++        // ResTable_config::density is two bytes at +14 from config start; data excludes size.
++        if nodpi { config[10] = 0xff; config[11] = 0xff; }
+         let type_chunk = TableTypeChunk {
+             id: res_type_id,
+             flags: 0,
+@@ -103,7 +138,7 @@ pub fn construct_resource_table(
+             entries_start: 0x54 + offsets.len() as u32 * 4,
+             config: TableConfigChunk {
+                 size: 64,
+-                data: [0; 60]
++                data: config
+             },
+             offsets
+         };
+@@ -112,11 +147,40 @@ pub fn construct_resource_table(
+                 ChunkType::TableType,
+                 type_chunk,
+                 0x54 - 8,
+-                entry_data.len() as u16
++                entry_data.len() as u32
+             )?
+             .to_bytes()?
+         );
+         res_type_data.extend(entry_data);
++        if res_type == "string" {
++            for (language, indexes) in &locale_indexes {
++                if language.len() != 2 || !language.as_bytes().iter().all(|b| b.is_ascii_lowercase()) {
++                    return Err(PackError::Cli(format!("Unsupported language: {language}")));
++                }
++                let mut data = vec![];
++                let mut offsets = vec![];
++                for j in 0..entry_count {
++                    let absolute = start_entry + j;
++                    let name = resources[absolute as usize].get_name();
++                    if let Some(value_index) = indexes.get(name) {
++                        offsets.push(data.len() as u32);
++                        data.extend(TableEntry {
++                            size: 8, flags: 0, key: absolute,
++                            value: XmlAttributeDataChunk { size: 8, res0: 0, data_type: AttributeDataType::String, data: *value_index }
++                        }.to_bytes()?);
++                    } else {
++                        offsets.push(0xffffffff);
++                    }
++                }
++                let mut config = [0u8; 60];
++                config[4..6].copy_from_slice(language.as_bytes());
++                let chunk = TableTypeChunk { id: res_type_id, flags: 0, reserved: 0, entry_count,
++                    entries_start: 0x54 + offsets.len() as u32 * 4,
++                    config: TableConfigChunk { size: 64, data: config }, offsets };
++                res_type_data.extend(generate_res_chunk(ChunkType::TableType, chunk, 0x54 - 8, data.len() as u32)?.to_bytes()?);
++                res_type_data.extend(data);
++            }
++        }
+     }
+ 
+     let table_package_chunk = generate_res_chunk(
+@@ -134,7 +198,7 @@ pub fn construct_resource_table(
+         // The whole chunk before the string pools is considered "header"
+         0x120 - 8,
+         (res_types_string_pool.len() + res_basenames_string_pool.len() + res_type_data.len())
+-            as u16
++            as u32
+     )?;
+     data.extend(table_package_chunk.to_bytes()?);
+     data.extend(res_types_string_pool);
+diff --git a/pack-asset-compiler/src/string_pool.rs b/pack-asset-compiler/src/string_pool.rs
+index f7da4c7..71b9090 100644
+--- a/pack-asset-compiler/src/string_pool.rs
++++ b/pack-asset-compiler/src/string_pool.rs
+@@ -30,16 +30,17 @@ pub fn construct_string_pool(strings: &Vec<String>) -> Result<ResChunk> {
+             return Err(PackError::StringPoolStringTooLong(string.clone()));
+         }
+ 
+-        let char_count = string.chars().count();
++        // Android's UTF-8 string pool stores independently encoded UTF-16 and UTF-8 lengths.
++        let char_count = string.encode_utf16().count();
+         let byte_count = string.len();
+-        if string.len() < 128 {
+-            string_data.push(char_count as u8);
+-            string_data.push(byte_count as u8);
+-        } else {
+-            string_data.push(0x80 | ((char_count >> 8) & 0xFF) as u8);
+-            string_data.push((char_count & 0b11111111) as u8);
+-            string_data.push(0x80 | ((byte_count >> 8) & 0xFF) as u8);
+-            string_data.push((byte_count & 0b11111111) as u8);
++        for count in [char_count, byte_count] {
++            if count > 0x7fff {
++                return Err(PackError::StringPoolStringTooLong(string.clone()));
++            }
++            if count >= 128 {
++                string_data.push(0x80 | ((count >> 8) & 0x7f) as u8);
++            }
++            string_data.push((count & 0xff) as u8);
+         }
+ 
+         string_data.extend(string.bytes());
+diff --git a/pack-asset-compiler/src/strings_xml_parser.rs b/pack-asset-compiler/src/strings_xml_parser.rs
+index 3c2241c..91a4c95 100644
+--- a/pack-asset-compiler/src/strings_xml_parser.rs
++++ b/pack-asset-compiler/src/strings_xml_parser.rs
+@@ -25,37 +25,21 @@ pub fn parse_strings_xml<T: Read>(byte_source: &mut T) -> Vec<Resource> {
+     let xml_source = EventReader::new(byte_source);
+     let mut strings = vec![];
+     let mut next_string_name: Option<String> = None;
+-
++    let mut value = String::new();
+     for event in xml_source {
+         match event {
+-            Ok(XmlEvent::StartElement {
+-                name,
+-                attributes,
+-                namespace: _namespace
+-            }) => {
+-                if name.local_name == "string" {
+-                    for attr in attributes {
+-                        if attr.name.local_name == "name" {
+-                            next_string_name = Some(attr.value);
+-                        }
+-                    }
+-                }
++            Ok(XmlEvent::StartElement { name, attributes, .. }) if name.local_name == "string" => {
++                next_string_name = attributes.iter().find(|a| a.name.local_name == "name").map(|a| a.value.clone());
++                value.clear();
+             }
+-            Ok(XmlEvent::Characters(chars)) => {
+-                if let Some(string_name) = &next_string_name {
+-                    strings.push(Resource::String(StringResource {
+-                        resource_id: 0,
+-                        name: string_name.clone(),
+-                        value: chars
+-                    }))
++            Ok(XmlEvent::Characters(chars) | XmlEvent::CData(chars) | XmlEvent::Whitespace(chars)) if next_string_name.is_some() => value.push_str(&chars),
++            Ok(XmlEvent::EndElement { name }) if name.local_name == "string" => {
++                if let Some(string_name) = next_string_name.take() {
++                    strings.push(Resource::String(StringResource { resource_id: 0, name: string_name, value: std::mem::take(&mut value) }));
+                 }
+-                // Else this was some other random text in the file, not in a <string /> tag
+-                // Ignore this for resilience
+             }
+-            // Don't care about most structural elements
+             _ => {}
+         }
+     }
+-
+     strings
+ }

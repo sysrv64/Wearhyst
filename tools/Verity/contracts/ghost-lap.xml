@@ -1,0 +1,151 @@
+<WffContract version="1">
+  <Scenario id="live-end-of-year" mode="ACTIVE" time="23:59:15" date="2026-12-31">
+    <Set name="IS_24_HOUR_MODE" type="boolean" value="true" />
+    <Set name="HEART_RATE" type="number" value="72" />
+    <Set name="STEP_COUNT" type="number" value="5000" />
+    <Set name="STEP_GOAL" type="number" value="10000" />
+    <Set name="BATTERY_PERCENT" type="number" value="50" />
+    <Set name="WEATHER.IS_AVAILABLE" type="boolean" value="false" />
+    <Set name="WEATHER.IS_ERROR" type="boolean" value="true" />
+    <Set name="WEATHER.TEMPERATURE" type="number" value="0" />
+    <Set name="WEATHER.CONDITION" type="number" value="0" />
+    <Set name="WEATHER.IS_DAY" type="boolean" value="false" />
+    <Set name="WEATHER.DAY_TEMPERATURE_LOW" type="number" value="-5" />
+    <Set name="WEATHER.DAY_TEMPERATURE_HIGH" type="number" value="5" />
+    <Set name="WEATHER.TEMPERATURE_UNIT" type="number" value="1" />
+    <Set name="WEATHER.CONDITION_NAME" type="string" value="Unknown" />
+    <Set name="TIMEZONE_ID" type="string" value="Asia/Almaty" />
+    <Set name="TIMEZONE_OFFSET_MINUTES_DST" type="number" value="300" />
+    <Visible id="active-scene" select="//Group[@name='Active_lime']" count="1" />
+    <Visible id="ambient-scene" select="//Group[@name='Ambient_lime']" count="0" />
+    <Resources id="clock-glyphs" select="//Group[@name='Active_lime']//Image[starts-with(@resource,'digit_active_')]" equals="digit_active_2 digit_active_3 digit_active_5 digit_active_9" />
+  </Scenario>
+  <Scenario id="live-midnight" mode="ACTIVE" time="00:00:15" date="2027-01-01">
+    <Set name="IS_24_HOUR_MODE" type="boolean" value="true" />
+    <Set name="HEART_RATE" type="number" value="72" />
+    <Set name="STEP_COUNT" type="number" value="5000" />
+    <Set name="STEP_GOAL" type="number" value="10000" />
+    <Set name="BATTERY_PERCENT" type="number" value="50" />
+    <Set name="WEATHER.IS_AVAILABLE" type="boolean" value="false" />
+    <Set name="WEATHER.IS_ERROR" type="boolean" value="true" />
+    <Set name="WEATHER.TEMPERATURE" type="number" value="0" />
+    <Set name="WEATHER.CONDITION" type="number" value="0" />
+    <Set name="WEATHER.IS_DAY" type="boolean" value="false" />
+    <Set name="WEATHER.DAY_TEMPERATURE_LOW" type="number" value="-5" />
+    <Set name="WEATHER.DAY_TEMPERATURE_HIGH" type="number" value="5" />
+    <Set name="WEATHER.TEMPERATURE_UNIT" type="number" value="1" />
+    <Set name="WEATHER.CONDITION_NAME" type="string" value="Unknown" />
+    <Set name="TIMEZONE_ID" type="string" value="Asia/Almaty" />
+    <Set name="TIMEZONE_OFFSET_MINUTES_DST" type="number" value="300" />
+    <Visible id="active-scene" select="//Group[@name='Active_lime']" count="1" />
+    <Visible id="ambient-scene" select="//Group[@name='Ambient_lime']" count="0" />
+    <Resources id="clock-glyphs" select="//Group[@name='Active_lime']//Image[starts-with(@resource,'digit_active_')]" equals="digit_active_0 digit_active_0 digit_active_0 digit_active_0" />
+  </Scenario>
+  <Scenario id="live-leap-day-12h" mode="ACTIVE" time="14:37:15" date="2024-02-29">
+    <Set name="IS_24_HOUR_MODE" type="boolean" value="false" />
+    <Set name="HEART_RATE" type="number" value="72" />
+    <Set name="STEP_COUNT" type="number" value="5000" />
+    <Set name="STEP_GOAL" type="number" value="10000" />
+    <Set name="BATTERY_PERCENT" type="number" value="50" />
+    <Set name="WEATHER.IS_AVAILABLE" type="boolean" value="false" />
+    <Set name="WEATHER.IS_ERROR" type="boolean" value="true" />
+    <Set name="WEATHER.TEMPERATURE" type="number" value="0" />
+    <Set name="WEATHER.CONDITION" type="number" value="0" />
+    <Set name="WEATHER.IS_DAY" type="boolean" value="true" />
+    <Set name="WEATHER.DAY_TEMPERATURE_LOW" type="number" value="-5" />
+    <Set name="WEATHER.DAY_TEMPERATURE_HIGH" type="number" value="5" />
+    <Set name="WEATHER.TEMPERATURE_UNIT" type="number" value="1" />
+    <Set name="WEATHER.CONDITION_NAME" type="string" value="Unknown" />
+    <Set name="TIMEZONE_ID" type="string" value="Asia/Almaty" />
+    <Set name="TIMEZONE_OFFSET_MINUTES_DST" type="number" value="300" />
+    <Visible id="active-scene" select="//Group[@name='Active_lime']" count="1" />
+    <Visible id="ambient-scene" select="//Group[@name='Ambient_lime']" count="0" />
+    <Resources id="clock-glyphs" select="//Group[@name='Active_lime']//Image[starts-with(@resource,'digit_active_')]" equals="digit_active_0 digit_active_2 digit_active_3 digit_active_7" />
+  </Scenario>
+  <Scenario id="aod-midnight" mode="AMBIENT" time="00:00:00" date="2027-01-01">
+    <Set name="IS_24_HOUR_MODE" type="boolean" value="true" />
+    <Set name="HEART_RATE" type="number" value="72" />
+    <Set name="STEP_COUNT" type="number" value="5000" />
+    <Set name="STEP_GOAL" type="number" value="10000" />
+    <Set name="BATTERY_PERCENT" type="number" value="50" />
+    <Set name="WEATHER.IS_AVAILABLE" type="boolean" value="false" />
+    <Set name="WEATHER.IS_ERROR" type="boolean" value="true" />
+    <Set name="WEATHER.TEMPERATURE" type="number" value="0" />
+    <Set name="WEATHER.CONDITION" type="number" value="0" />
+    <Set name="WEATHER.IS_DAY" type="boolean" value="false" />
+    <Set name="WEATHER.DAY_TEMPERATURE_LOW" type="number" value="-5" />
+    <Set name="WEATHER.DAY_TEMPERATURE_HIGH" type="number" value="5" />
+    <Set name="WEATHER.TEMPERATURE_UNIT" type="number" value="1" />
+    <Set name="WEATHER.CONDITION_NAME" type="string" value="Unknown" />
+    <Set name="TIMEZONE_ID" type="string" value="Asia/Almaty" />
+    <Set name="TIMEZONE_OFFSET_MINUTES_DST" type="number" value="300" />
+    <Visible id="active-scene" select="//Group[@name='Active_lime']" count="0" />
+    <Visible id="ambient-scene" select="//Group[@name='Ambient_lime']" count="1" />
+    <Resources id="clock-glyphs" select="//Group[@name='Ambient_lime']//Image[starts-with(@resource,'digit_ambient_')]" equals="digit_ambient_0 digit_ambient_0 digit_ambient_0 digit_ambient_0" />
+  </Scenario>
+  <Scenario id="aod-leap-day-12h" mode="AMBIENT" time="14:37:00" date="2024-02-29">
+    <Set name="IS_24_HOUR_MODE" type="boolean" value="false" />
+    <Set name="HEART_RATE" type="number" value="72" />
+    <Set name="STEP_COUNT" type="number" value="5000" />
+    <Set name="STEP_GOAL" type="number" value="10000" />
+    <Set name="BATTERY_PERCENT" type="number" value="50" />
+    <Set name="WEATHER.IS_AVAILABLE" type="boolean" value="false" />
+    <Set name="WEATHER.IS_ERROR" type="boolean" value="true" />
+    <Set name="WEATHER.TEMPERATURE" type="number" value="0" />
+    <Set name="WEATHER.CONDITION" type="number" value="0" />
+    <Set name="WEATHER.IS_DAY" type="boolean" value="true" />
+    <Set name="WEATHER.DAY_TEMPERATURE_LOW" type="number" value="-5" />
+    <Set name="WEATHER.DAY_TEMPERATURE_HIGH" type="number" value="5" />
+    <Set name="WEATHER.TEMPERATURE_UNIT" type="number" value="1" />
+    <Set name="WEATHER.CONDITION_NAME" type="string" value="Unknown" />
+    <Set name="TIMEZONE_ID" type="string" value="Asia/Almaty" />
+    <Set name="TIMEZONE_OFFSET_MINUTES_DST" type="number" value="300" />
+    <Visible id="active-scene" select="//Group[@name='Active_lime']" count="0" />
+    <Visible id="ambient-scene" select="//Group[@name='Ambient_lime']" count="1" />
+    <Resources id="clock-glyphs" select="//Group[@name='Ambient_lime']//Image[starts-with(@resource,'digit_ambient_')]" equals="digit_ambient_0 digit_ambient_2 digit_ambient_3 digit_ambient_7" />
+  </Scenario>
+  <Scenario id="metadata-picker-scene" mode="PREVIEW" time="metadata" date="2026-12-28">
+    <Set name="IS_24_HOUR_MODE" type="boolean" value="true" />
+    <Set name="HEART_RATE" type="number" value="72" />
+    <Set name="STEP_COUNT" type="number" value="5000" />
+    <Set name="STEP_GOAL" type="number" value="10000" />
+    <Set name="BATTERY_PERCENT" type="number" value="50" />
+    <Set name="WEATHER.IS_AVAILABLE" type="boolean" value="false" />
+    <Set name="WEATHER.IS_ERROR" type="boolean" value="true" />
+    <Set name="WEATHER.TEMPERATURE" type="number" value="0" />
+    <Set name="WEATHER.CONDITION" type="number" value="0" />
+    <Set name="WEATHER.IS_DAY" type="boolean" value="false" />
+    <Set name="WEATHER.DAY_TEMPERATURE_LOW" type="number" value="-5" />
+    <Set name="WEATHER.DAY_TEMPERATURE_HIGH" type="number" value="5" />
+    <Set name="WEATHER.TEMPERATURE_UNIT" type="number" value="1" />
+    <Set name="WEATHER.CONDITION_NAME" type="string" value="Unknown" />
+    <Set name="TIMEZONE_ID" type="string" value="Asia/Almaty" />
+    <Set name="TIMEZONE_OFFSET_MINUTES_DST" type="number" value="300" />
+    <Visible id="active-scene" select="//Group[@name='Active_lime']" count="1" />
+    <Visible id="ambient-scene" select="//Group[@name='Ambient_lime']" count="0" />
+    <Resources id="clock-glyphs" select="//Group[@name='Active_lime']//Image[starts-with(@resource,'digit_active_')]" equals="digit_active_1 digit_active_0 digit_active_0 digit_active_8" />
+  </Scenario>
+  <Scenario id="alternate-ember" mode="ACTIVE" time="23:59:15" date="2026-12-31">
+    <Set name="IS_24_HOUR_MODE" type="boolean" value="true" />
+    <Set name="HEART_RATE" type="number" value="72" />
+    <Set name="STEP_COUNT" type="number" value="5000" />
+    <Set name="STEP_GOAL" type="number" value="10000" />
+    <Set name="BATTERY_PERCENT" type="number" value="50" />
+    <Set name="WEATHER.IS_AVAILABLE" type="boolean" value="false" />
+    <Set name="WEATHER.IS_ERROR" type="boolean" value="true" />
+    <Set name="WEATHER.TEMPERATURE" type="number" value="0" />
+    <Set name="WEATHER.CONDITION" type="number" value="0" />
+    <Set name="WEATHER.IS_DAY" type="boolean" value="false" />
+    <Set name="WEATHER.DAY_TEMPERATURE_LOW" type="number" value="-5" />
+    <Set name="WEATHER.DAY_TEMPERATURE_HIGH" type="number" value="5" />
+    <Set name="WEATHER.TEMPERATURE_UNIT" type="number" value="1" />
+    <Set name="WEATHER.CONDITION_NAME" type="string" value="Unknown" />
+    <Set name="TIMEZONE_ID" type="string" value="Asia/Almaty" />
+    <Set name="TIMEZONE_OFFSET_MINUTES_DST" type="number" value="300" />
+    <Visible id="active-scene" select="//Group[@name='Active_ember']" count="1" />
+    <Visible id="ambient-scene" select="//Group[@name='Ambient_lime']" count="0" />
+    <Resources id="clock-glyphs" select="//Group[@name='Active_ember']//Image[starts-with(@resource,'digit_active_')]" equals="digit_active_2 digit_active_3 digit_active_5 digit_active_9" />
+    <Set name="CONFIGURATION.palette" type="string" value="ember" />
+    <Visible id="lime-hidden" select="//Group[@name='Active_lime']" count="0" />
+  </Scenario>
+</WffContract>

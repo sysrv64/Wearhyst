@@ -1,0 +1,7 @@
+<resources>
+    <string name="resume_paused">Installation paused. Reconnect to continue.</string>
+    <string name="resume_uncertain">Installation result unconfirmed. Resume to retry the pending face.</string>
+    <string name="resume_install">Resume installation</string>
+    <string name="resume_progress">Paused · %1$d/%2$d installed</string>
+    <string name="resume_changed">Installed APK changed since the pending transfer. Resume cancelled; select again to install.</string>
+</resources>

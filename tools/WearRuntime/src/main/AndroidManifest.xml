@@ -1,0 +1,62 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <service
+            android:name="studio.sysrv.wearhyst.runtime.JourneyDataSource"
+            android:exported="true"
+            android:label="@string/live_journey"
+            android:icon="@drawable/runtime_countdown_icon"
+            android:permission="com.google.android.wearable.permission.BIND_COMPLICATION_PROVIDER">
+            <intent-filter>
+                <action android:name="android.support.wearable.complications.ACTION_COMPLICATION_UPDATE_REQUEST"/>
+            </intent-filter>
+            <meta-data android:name="android.support.wearable.complications.SUPPORTED_TYPES" android:value="SHORT_TEXT,RANGED_VALUE"/>
+            <meta-data android:name="android.support.wearable.complications.UPDATE_PERIOD_SECONDS" android:value="0"/>
+        </service>
+
+        <service
+            android:name="studio.sysrv.wearhyst.runtime.DeadlineDataSource"
+            android:exported="true"
+            android:label="@string/live_deadline"
+            android:icon="@drawable/runtime_countdown_icon"
+            android:permission="com.google.android.wearable.permission.BIND_COMPLICATION_PROVIDER">
+            <intent-filter>
+                <action android:name="android.support.wearable.complications.ACTION_COMPLICATION_UPDATE_REQUEST"/>
+            </intent-filter>
+            <meta-data android:name="android.support.wearable.complications.SUPPORTED_TYPES" android:value="SHORT_TEXT,RANGED_VALUE"/>
+            <meta-data android:name="android.support.wearable.complications.UPDATE_PERIOD_SECONDS" android:value="0"/>
+        </service>
+
+        <service
+            android:name="studio.sysrv.wearhyst.runtime.CountdownDataSource"
+            android:exported="true"
+            android:label="@string/runtime_countdown"
+            android:icon="@drawable/runtime_countdown_icon"
+            android:permission="com.google.android.wearable.permission.BIND_COMPLICATION_PROVIDER">
+            <intent-filter>
+                <action android:name="android.support.wearable.complications.ACTION_COMPLICATION_UPDATE_REQUEST"/>
+            </intent-filter>
+            <meta-data android:name="android.support.wearable.complications.SUPPORTED_TYPES" android:value="SHORT_TEXT,RANGED_VALUE"/>
+            <meta-data android:name="android.support.wearable.complications.UPDATE_PERIOD_SECONDS" android:value="0"/>
+            <meta-data android:name="android.support.wearable.complications.PROVIDER_CONFIG_ACTION" android:value="studio.sysrv.wearhyst.runtime.CONFIGURE_COUNTDOWN"/>
+            <meta-data android:name="androidx.watchface.complications.datasource.DEFAULT_CONFIG_SUPPORTED" android:value="false"/>
+            <meta-data android:name="androidx.watchface.complications.datasource.CONFIG_RESTORE_SUPPORTED" android:value="false"/>
+        </service>
+        <!-- The standard Wear OS editor launches this activity for the selected instance. No
+             values are accepted from the intent other than system identity/type; explicit Save
+             is required, even when reached via a tap. -->
+        <activity android:name="studio.sysrv.wearhyst.runtime.CountdownConfigActivity"
+            android:exported="true"
+            android:label="@string/runtime_countdown"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
+            <intent-filter>
+                <action android:name="studio.sysrv.wearhyst.runtime.CONFIGURE_COUNTDOWN"/>
+                <category android:name="android.support.wearable.complications.category.PROVIDER_CONFIG"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+            </intent-filter>
+        </activity>
+        <activity android:name="studio.sysrv.wearhyst.runtime.CountdownTapActivity"
+            android:exported="false"
+            android:label="@string/runtime_countdown"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar"/>
+    </application>
+</manifest>

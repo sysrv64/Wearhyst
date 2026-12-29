@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="guide_label">Welcome to Wearhyst</string>
+    <string name="guide_step">Step %1$d of %2$d</string>
+    <string name="guide_continue">Continue</string>
+    <string name="guide_finish">Get started</string>
+    <string name="guide_save_failed">Progress could not be saved. Please try again.</string>
+    <string name="guide_catalogue_title">Make your watch yours</string>
+    <string name="guide_catalogue_intro">Explore the open-source catalogue, choose a watch face, and build it for your watch.</string>
+    <string name="guide_catalogue_compat_title">Built for compatibility</string>
+    <string name="guide_catalogue_compat_body">Wearhyst selects a supported Watch Face Format (WFF) version for the connected watch. Some designs require a newer version and may be unavailable on older watches.</string>
+    <string name="guide_catalogue_browse_title">Browse before connecting</string>
+    <string name="guide_catalogue_browse_body">Browse previews and filter by style. Face packages are downloaded and built for installation.</string>
+    <string name="guide_push_title">Install with Push</string>
+    <string name="guide_push_intro">On supported watches, Push is the system-managed way to install compatible watch faces.</string>
+    <string name="guide_push_quota_title">Slots are limited</string>
+    <string name="guide_push_quota_body">Wear OS controls the number of available Push slots. It can vary by device and system version; Wearhyst cannot increase this limit.</string>
+    <string name="guide_push_manage_title">Manage what is installed</string>
+    <string name="guide_push_manage_body">Use On Watch to inspect installed faces and free slots you no longer need. Ordinary updates can reuse an existing installation.</string>
+    <string name="guide_connect_title">Connect your watch</string>
+    <string name="guide_connect_intro">Choose a supported connection method before sending a face to your watch.</string>
+    <string name="guide_connect_push_title">Watch companion</string>
+    <string name="guide_connect_push_body">For Push, install the Wearhyst companion on a supported watch and connect it using Wearhyst. Keep both apps updated and allow the watch to reconnect.</string>
+    <string name="guide_connect_adb_title">Wireless ADB</string>
+    <string name="guide_connect_adb_body">For compatible watches, wireless debugging is an alternative. Use the watch’s pairing code and pairing port first, then the separate connection port. Use your own watch on a trusted network and disable debugging when it is no longer needed.</string>
+    <string name="guide_install_title">Make it personal</string>
+    <string name="guide_install_intro">Choose a watch face, review its options, send the build, and select the installed face on the watch.</string>
+    <string name="guide_install_customize_title">Styles and complications</string>
+    <string name="guide_install_customize_body">Available palettes and complications depend on the selected design, format version and data providers on the watch. You can also use the system watch face editor.</string>
+    <string name="guide_install_reinstall_title">Update or reinstall</string>
+    <string name="guide_install_reinstall_body">An update may preserve the current style. A fresh reinstall removes the previous installation and can reset its on-watch settings. Review the confirmation before replacing a face.</string>
+    <string name="guide_data_title">Living watch faces</string>
+    <string name="guide_data_intro">Compatible faces can use live values supplied by your phone and the watch companion, rather than asking you to enter the same times manually.</string>
+    <string name="guide_data_sources_title">Choose your sources</string>
+    <string name="guide_data_sources_body">Enable only the sources you want in Wearhyst settings. Supported navigation or schedule information is shared only when available and authorized; third-party apps may not expose all data.</string>
+    <string name="guide_data_stale_title">When the watch goes offline</string>
+    <string name="guide_data_stale_body">Live values depend on an active source and connection. When fresh data is unavailable, compatible faces show an appropriate fallback instead of inventing a reading.</string>
+    <string name="guide_notifications_help">Optional: allow notifications for Wearhyst installation status and connection notices. This does not grant access to other apps’ notifications.</string>
+    <string name="guide_notifications_enable">Allow status notifications</string>
+</resources>

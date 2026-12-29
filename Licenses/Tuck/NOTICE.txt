@@ -1,0 +1,5 @@
+Copyright (c) 2026 kerneldroid (sysrv64) and contributors.
+Tuck 0.1.0
+Original Kotlin application code. Runtime includes Kotlin Standard Library 2.5.0, JetBrains and contributors, Apache License 2.0 (see licenses/).
+Optional cwebp and dwebp are external official libwebp utilities, not redistributed in this project.
+No Android SDK, validator, signing material or watch face assets are bundled in this tool archive.

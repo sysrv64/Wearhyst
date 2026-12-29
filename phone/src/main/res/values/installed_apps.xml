@@ -1,0 +1,13 @@
+<resources>
+    <string name="installed_on_watch">On watch</string>
+    <string name="installed_uninstall_all">Uninstall all</string>
+    <string name="installed_apps">Apps</string>
+    <string name="installed_app_info">App info</string>
+    <string name="installed_search">Search installed apps</string>
+    <string name="installed_no_results">No matching apps</string>
+    <string name="installed_uninstall">Uninstall</string>
+    <string name="installed_package_name">Package name</string>
+    <string name="installed_management">Management</string>
+    <string name="installed_not_present">No longer installed</string>
+    <string name="installed_old_protocol">This connection can remove all Wearhyst apps together, but not individual apps.</string>
+</resources>

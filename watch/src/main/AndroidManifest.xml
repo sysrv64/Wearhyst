@@ -1,0 +1,146 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-feature android:name="android.hardware.type.watch" android:required="true"/>
+    <uses-permission android:name="com.google.wear.permission.PUSH_WATCH_FACES"/>
+    <!-- Frozen migration visibility for direct APKs shipped up to rev11.
+         Do not append new catalogue packages here. Push slots are discovered
+         dynamically; newer standalone APKs require the ADB inventory route
+         when Android does not otherwise make them visible. -->
+    <queries>
+        <package android:name="studio.sysrv.passage"/>
+        <package android:name="studio.sysrv.quartet.capstan"/>
+        <package android:name="studio.sysrv.quartet.carry"/>
+        <package android:name="studio.sysrv.quartet.crosslight"/>
+        <package android:name="studio.sysrv.quartet.daylight"/>
+        <package android:name="studio.sysrv.quartet.detent"/>
+        <package android:name="studio.sysrv.quartet.duet"/>
+        <package android:name="studio.sysrv.quartet.escapement"/>
+        <package android:name="studio.sysrv.quartet.floret"/>
+        <package android:name="studio.sysrv.quartet.flux"/>
+        <package android:name="studio.sysrv.quartet.folio"/>
+        <package android:name="studio.sysrv.quartet.ghostlap"/>
+        <package android:name="studio.sysrv.quartet.highpass"/>
+        <package android:name="studio.sysrv.quartet.hopper"/>
+        <package android:name="studio.sysrv.quartet.ink"/>
+        <package android:name="studio.sysrv.quartet.inlay"/>
+        <package android:name="studio.sysrv.quartet.loupe"/>
+        <package android:name="studio.sysrv.quartet.lustre"/>
+        <package android:name="studio.sysrv.quartet.mitosis"/>
+        <package android:name="studio.sysrv.quartet.nodal"/>
+        <package android:name="studio.sysrv.quartet.orbit"/>
+        <package android:name="studio.sysrv.quartet.overlap"/>
+        <package android:name="studio.sysrv.quartet.overtone"/>
+        <package android:name="studio.sysrv.quartet.peek"/>
+        <package android:name="studio.sysrv.quartet.perch"/>
+        <package android:name="studio.sysrv.quartet.pip"/>
+        <package android:name="studio.sysrv.quartet.pleat"/>
+        <package android:name="studio.sysrv.quartet.pluck"/>
+        <package android:name="studio.sysrv.quartet.poise"/>
+        <package android:name="studio.sysrv.quartet.raster"/>
+        <package android:name="studio.sysrv.quartet.runway"/>
+        <package android:name="studio.sysrv.quartet.shear"/>
+        <package android:name="studio.sysrv.quartet.skyfold"/>
+        <package android:name="studio.sysrv.quartet.sling"/>
+        <package android:name="studio.sysrv.quartet.sunshift"/>
+        <package android:name="studio.sysrv.quartet.turnpoint"/>
+        <package android:name="studio.sysrv.quartet.verge"/>
+        <package android:name="studio.sysrv.quartet.vernier"/>
+        <package android:name="studio.sysrv.wearhyst.local.capstan"/>
+        <package android:name="studio.sysrv.wearhyst.local.carry"/>
+        <package android:name="studio.sysrv.wearhyst.local.crosslight"/>
+        <package android:name="studio.sysrv.wearhyst.local.daylight"/>
+        <package android:name="studio.sysrv.wearhyst.local.detent"/>
+        <package android:name="studio.sysrv.wearhyst.local.downlink"/>
+        <package android:name="studio.sysrv.wearhyst.local.duet"/>
+        <package android:name="studio.sysrv.wearhyst.local.escapement"/>
+        <package android:name="studio.sysrv.wearhyst.local.floret"/>
+        <package android:name="studio.sysrv.wearhyst.local.flux"/>
+        <package android:name="studio.sysrv.wearhyst.local.folio"/>
+        <package android:name="studio.sysrv.wearhyst.local.ghost_lap"/>
+        <package android:name="studio.sysrv.wearhyst.local.high_pass"/>
+        <package android:name="studio.sysrv.wearhyst.local.hopper"/>
+        <package android:name="studio.sysrv.wearhyst.local.ink"/>
+        <package android:name="studio.sysrv.wearhyst.local.inlay"/>
+        <package android:name="studio.sysrv.wearhyst.local.loupe"/>
+        <package android:name="studio.sysrv.wearhyst.local.lustre"/>
+        <package android:name="studio.sysrv.wearhyst.local.mitosis"/>
+        <package android:name="studio.sysrv.wearhyst.local.nodal"/>
+        <package android:name="studio.sysrv.wearhyst.local.orbit"/>
+        <package android:name="studio.sysrv.wearhyst.local.overlap"/>
+        <package android:name="studio.sysrv.wearhyst.local.overtone"/>
+        <package android:name="studio.sysrv.wearhyst.local.passage"/>
+        <package android:name="studio.sysrv.wearhyst.local.peek"/>
+        <package android:name="studio.sysrv.wearhyst.local.perch"/>
+        <package android:name="studio.sysrv.wearhyst.local.pip"/>
+        <package android:name="studio.sysrv.wearhyst.local.pleat"/>
+        <package android:name="studio.sysrv.wearhyst.local.pli"/>
+        <package android:name="studio.sysrv.wearhyst.local.pluck"/>
+        <package android:name="studio.sysrv.wearhyst.local.poise"/>
+        <package android:name="studio.sysrv.wearhyst.local.raster"/>
+        <package android:name="studio.sysrv.wearhyst.local.runway"/>
+        <package android:name="studio.sysrv.wearhyst.local.shear"/>
+        <package android:name="studio.sysrv.wearhyst.local.skyfold"/>
+        <package android:name="studio.sysrv.wearhyst.local.sling"/>
+        <package android:name="studio.sysrv.wearhyst.local.sunshift"/>
+        <package android:name="studio.sysrv.wearhyst.local.turnpoint"/>
+        <package android:name="studio.sysrv.wearhyst.local.verge"/>
+        <package android:name="studio.sysrv.wearhyst.local.vernier"/>
+        <package android:name="studio.sysrv.wearhyst.watchfacepush.capstan"/>
+        <package android:name="studio.sysrv.wearhyst.watchfacepush.carry"/>
+        <package android:name="studio.sysrv.wearhyst.watchfacepush.crosslight"/>
+        <package android:name="studio.sysrv.wearhyst.watchfacepush.daylight"/>
+        <package android:name="studio.sysrv.wearhyst.watchfacepush.detent"/>
+        <package android:name="studio.sysrv.wearhyst.watchfacepush.downlink"/>
+        <package android:name="studio.sysrv.wearhyst.watchfacepush.duet"/>
+        <package android:name="studio.sysrv.wearhyst.watchfacepush.escapement"/>
+        <package android:name="studio.sysrv.wearhyst.watchfacepush.floret"/>
+        <package android:name="studio.sysrv.wearhyst.watchfacepush.flux"/>
+        <package android:name="studio.sysrv.wearhyst.watchfacepush.folio"/>
+        <package android:name="studio.sysrv.wearhyst.watchfacepush.ghost_lap"/>
+        <package android:name="studio.sysrv.wearhyst.watchfacepush.high_pass"/>
+        <package android:name="studio.sysrv.wearhyst.watchfacepush.hopper"/>
+        <package android:name="studio.sysrv.wearhyst.watchfacepush.ink"/>
+        <package android:name="studio.sysrv.wearhyst.watchfacepush.inlay"/>
+        <package android:name="studio.sysrv.wearhyst.watchfacepush.loupe"/>
+        <package android:name="studio.sysrv.wearhyst.watchfacepush.lustre"/>
+        <package android:name="studio.sysrv.wearhyst.watchfacepush.mitosis"/>
+        <package android:name="studio.sysrv.wearhyst.watchfacepush.nodal"/>
+        <package android:name="studio.sysrv.wearhyst.watchfacepush.orbit"/>
+        <package android:name="studio.sysrv.wearhyst.watchfacepush.overlap"/>
+        <package android:name="studio.sysrv.wearhyst.watchfacepush.overtone"/>
+        <package android:name="studio.sysrv.wearhyst.watchfacepush.passage"/>
+        <package android:name="studio.sysrv.wearhyst.watchfacepush.peek"/>
+        <package android:name="studio.sysrv.wearhyst.watchfacepush.perch"/>
+        <package android:name="studio.sysrv.wearhyst.watchfacepush.pip"/>
+        <package android:name="studio.sysrv.wearhyst.watchfacepush.pleat"/>
+        <package android:name="studio.sysrv.wearhyst.watchfacepush.pli"/>
+        <package android:name="studio.sysrv.wearhyst.watchfacepush.pluck"/>
+        <package android:name="studio.sysrv.wearhyst.watchfacepush.poise"/>
+        <package android:name="studio.sysrv.wearhyst.watchfacepush.raster"/>
+        <package android:name="studio.sysrv.wearhyst.watchfacepush.runway"/>
+        <package android:name="studio.sysrv.wearhyst.watchfacepush.shear"/>
+        <package android:name="studio.sysrv.wearhyst.watchfacepush.skyfold"/>
+        <package android:name="studio.sysrv.wearhyst.watchfacepush.sling"/>
+        <package android:name="studio.sysrv.wearhyst.watchfacepush.sunshift"/>
+        <package android:name="studio.sysrv.wearhyst.watchfacepush.turnpoint"/>
+        <package android:name="studio.sysrv.wearhyst.watchfacepush.verge"/>
+        <package android:name="studio.sysrv.wearhyst.watchfacepush.vernier"/>
+        <package android:name="studio.wearquartet.downlink"/>
+        <package android:name="studio.wearquartet.pli"/>
+    </queries>
+    <application android:label="@string/app_name" android:icon="@mipmap/ic_launcher" android:allowBackup="false" android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
+        <meta-data android:name="com.google.android.wearable.standalone" android:value="false"/>
+        <activity android:name=".WatchActivity" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+        <service android:name=".Bridge" android:exported="true">
+            <intent-filter>
+                <action android:name="com.google.android.gms.wearable.REQUEST_RECEIVED"/>
+                <action android:name="com.google.android.gms.wearable.CHANNEL_EVENT"/>
+                <data android:scheme="wear" android:host="*" android:pathPrefix="/wearhyst/"/>
+            </intent-filter>
+        </service>
+    </application>
+</manifest>

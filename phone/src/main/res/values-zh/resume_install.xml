@@ -1,0 +1,7 @@
+<resources>
+    <string name="resume_paused">安装已暂停。重新连接后继续。</string>
+    <string name="resume_uncertain">安装结果未确认。继续安装以重试剩余表盘。</string>
+    <string name="resume_install">继续安装</string>
+    <string name="resume_progress">已暂停 · 已安装 %1$d/%2$d</string>
+    <string name="resume_changed">安装包在传输中断后已更改。已取消继续安装，请重新选择表盘。</string>
+</resources>

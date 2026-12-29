@@ -1,0 +1,555 @@
+<WffContract version="1">
+  <Scenario id="steady-hour-1" mode="ACTIVE" time="01:09:22.500" date="2026-12-29" zone="UTC">
+    <Reference id="local-hour-count" name="hourCount" equals="1" epsilon="0.00001" />
+    <Reference id="previous-hour" name="previousHour" equals="12" epsilon="0.00001" />
+    <Reference id="minute-base" name="minuteBase" equals="54" epsilon="0.00001" />
+    <Reference id="hour-minute-base" name="hourMinute" equals="34.5" epsilon="0.00001" />
+    <Visible id="active-group" select="//Group[@name='Active']" count="1" />
+    <Visible id="ambient-group" select="//Group[@name='Ambient']" count="0" />
+    <Reference id="morph-frame" name="frame" equals="48" epsilon="0.00001" />
+    <Reference id="hour-bearing" name="hourAngle" equals="34.6875" epsilon="0.00001" />
+    <Reference id="minute-bearing" name="minuteAngle" equals="56.25" epsilon="0.00001" />
+    <Reference id="seconds-bearing" name="secondAngle" equals="135.0" epsilon="0.00001" />
+    <Attribute id="active-hour-rotation" select="//Group[@name='Active']/Group[@name='HourAlignedFlower']" target="angle" equals="34.6875" epsilon="0.00001" />
+    <Attribute id="active-minute-rotation" select="//Group[@name='Active']/Group[@name='MinuteHand']" target="angle" equals="56.25" epsilon="0.00001" />
+    <Resources id="active-mask" select="//Group[@name='Active']/Group[@name='HourAlignedFlower']//Image" equals="bloom_h1" />
+    <Value id="spark-radius-bounds" expression="[REFERENCE.sparkRadius] &gt;= 20 &amp;&amp; [REFERENCE.sparkRadius] &lt;= 240" equals="true" />
+    <Value id="spark-scale-bounds" expression="[REFERENCE.sparkScale] &gt;= 0 &amp;&amp; [REFERENCE.sparkScale] &lt;= 1" equals="true" />
+  </Scenario>
+  <Scenario id="steady-hour-2" mode="ACTIVE" time="02:09:22.500" date="2026-12-29" zone="UTC">
+    <Reference id="local-hour-count" name="hourCount" equals="2" epsilon="0.00001" />
+    <Reference id="previous-hour" name="previousHour" equals="1" epsilon="0.00001" />
+    <Reference id="minute-base" name="minuteBase" equals="54" epsilon="0.00001" />
+    <Reference id="hour-minute-base" name="hourMinute" equals="64.5" epsilon="0.00001" />
+    <Visible id="active-group" select="//Group[@name='Active']" count="1" />
+    <Visible id="ambient-group" select="//Group[@name='Ambient']" count="0" />
+    <Reference id="morph-frame" name="frame" equals="48" epsilon="0.00001" />
+    <Reference id="hour-bearing" name="hourAngle" equals="64.6875" epsilon="0.00001" />
+    <Reference id="minute-bearing" name="minuteAngle" equals="56.25" epsilon="0.00001" />
+    <Reference id="seconds-bearing" name="secondAngle" equals="135.0" epsilon="0.00001" />
+    <Attribute id="active-hour-rotation" select="//Group[@name='Active']/Group[@name='HourAlignedFlower']" target="angle" equals="64.6875" epsilon="0.00001" />
+    <Attribute id="active-minute-rotation" select="//Group[@name='Active']/Group[@name='MinuteHand']" target="angle" equals="56.25" epsilon="0.00001" />
+    <Resources id="active-mask" select="//Group[@name='Active']/Group[@name='HourAlignedFlower']//Image" equals="bloom_h2" />
+    <Value id="spark-radius-bounds" expression="[REFERENCE.sparkRadius] &gt;= 20 &amp;&amp; [REFERENCE.sparkRadius] &lt;= 240" equals="true" />
+    <Value id="spark-scale-bounds" expression="[REFERENCE.sparkScale] &gt;= 0 &amp;&amp; [REFERENCE.sparkScale] &lt;= 1" equals="true" />
+  </Scenario>
+  <Scenario id="steady-hour-3" mode="ACTIVE" time="03:09:22.500" date="2026-12-29" zone="UTC">
+    <Reference id="local-hour-count" name="hourCount" equals="3" epsilon="0.00001" />
+    <Reference id="previous-hour" name="previousHour" equals="2" epsilon="0.00001" />
+    <Reference id="minute-base" name="minuteBase" equals="54" epsilon="0.00001" />
+    <Reference id="hour-minute-base" name="hourMinute" equals="94.5" epsilon="0.00001" />
+    <Visible id="active-group" select="//Group[@name='Active']" count="1" />
+    <Visible id="ambient-group" select="//Group[@name='Ambient']" count="0" />
+    <Reference id="morph-frame" name="frame" equals="48" epsilon="0.00001" />
+    <Reference id="hour-bearing" name="hourAngle" equals="94.6875" epsilon="0.00001" />
+    <Reference id="minute-bearing" name="minuteAngle" equals="56.25" epsilon="0.00001" />
+    <Reference id="seconds-bearing" name="secondAngle" equals="135.0" epsilon="0.00001" />
+    <Attribute id="active-hour-rotation" select="//Group[@name='Active']/Group[@name='HourAlignedFlower']" target="angle" equals="94.6875" epsilon="0.00001" />
+    <Attribute id="active-minute-rotation" select="//Group[@name='Active']/Group[@name='MinuteHand']" target="angle" equals="56.25" epsilon="0.00001" />
+    <Resources id="active-mask" select="//Group[@name='Active']/Group[@name='HourAlignedFlower']//Image" equals="bloom_h3" />
+    <Value id="spark-radius-bounds" expression="[REFERENCE.sparkRadius] &gt;= 20 &amp;&amp; [REFERENCE.sparkRadius] &lt;= 240" equals="true" />
+    <Value id="spark-scale-bounds" expression="[REFERENCE.sparkScale] &gt;= 0 &amp;&amp; [REFERENCE.sparkScale] &lt;= 1" equals="true" />
+  </Scenario>
+  <Scenario id="steady-hour-4" mode="ACTIVE" time="04:09:22.500" date="2026-12-29" zone="UTC">
+    <Reference id="local-hour-count" name="hourCount" equals="4" epsilon="0.00001" />
+    <Reference id="previous-hour" name="previousHour" equals="3" epsilon="0.00001" />
+    <Reference id="minute-base" name="minuteBase" equals="54" epsilon="0.00001" />
+    <Reference id="hour-minute-base" name="hourMinute" equals="124.5" epsilon="0.00001" />
+    <Visible id="active-group" select="//Group[@name='Active']" count="1" />
+    <Visible id="ambient-group" select="//Group[@name='Ambient']" count="0" />
+    <Reference id="morph-frame" name="frame" equals="48" epsilon="0.00001" />
+    <Reference id="hour-bearing" name="hourAngle" equals="124.6875" epsilon="0.00001" />
+    <Reference id="minute-bearing" name="minuteAngle" equals="56.25" epsilon="0.00001" />
+    <Reference id="seconds-bearing" name="secondAngle" equals="135.0" epsilon="0.00001" />
+    <Attribute id="active-hour-rotation" select="//Group[@name='Active']/Group[@name='HourAlignedFlower']" target="angle" equals="124.6875" epsilon="0.00001" />
+    <Attribute id="active-minute-rotation" select="//Group[@name='Active']/Group[@name='MinuteHand']" target="angle" equals="56.25" epsilon="0.00001" />
+    <Resources id="active-mask" select="//Group[@name='Active']/Group[@name='HourAlignedFlower']//Image" equals="bloom_h4" />
+    <Value id="spark-radius-bounds" expression="[REFERENCE.sparkRadius] &gt;= 20 &amp;&amp; [REFERENCE.sparkRadius] &lt;= 240" equals="true" />
+    <Value id="spark-scale-bounds" expression="[REFERENCE.sparkScale] &gt;= 0 &amp;&amp; [REFERENCE.sparkScale] &lt;= 1" equals="true" />
+  </Scenario>
+  <Scenario id="steady-hour-5" mode="ACTIVE" time="05:09:22.500" date="2026-12-29" zone="UTC">
+    <Reference id="local-hour-count" name="hourCount" equals="5" epsilon="0.00001" />
+    <Reference id="previous-hour" name="previousHour" equals="4" epsilon="0.00001" />
+    <Reference id="minute-base" name="minuteBase" equals="54" epsilon="0.00001" />
+    <Reference id="hour-minute-base" name="hourMinute" equals="154.5" epsilon="0.00001" />
+    <Visible id="active-group" select="//Group[@name='Active']" count="1" />
+    <Visible id="ambient-group" select="//Group[@name='Ambient']" count="0" />
+    <Reference id="morph-frame" name="frame" equals="48" epsilon="0.00001" />
+    <Reference id="hour-bearing" name="hourAngle" equals="154.6875" epsilon="0.00001" />
+    <Reference id="minute-bearing" name="minuteAngle" equals="56.25" epsilon="0.00001" />
+    <Reference id="seconds-bearing" name="secondAngle" equals="135.0" epsilon="0.00001" />
+    <Attribute id="active-hour-rotation" select="//Group[@name='Active']/Group[@name='HourAlignedFlower']" target="angle" equals="154.6875" epsilon="0.00001" />
+    <Attribute id="active-minute-rotation" select="//Group[@name='Active']/Group[@name='MinuteHand']" target="angle" equals="56.25" epsilon="0.00001" />
+    <Resources id="active-mask" select="//Group[@name='Active']/Group[@name='HourAlignedFlower']//Image" equals="bloom_h5" />
+    <Value id="spark-radius-bounds" expression="[REFERENCE.sparkRadius] &gt;= 20 &amp;&amp; [REFERENCE.sparkRadius] &lt;= 240" equals="true" />
+    <Value id="spark-scale-bounds" expression="[REFERENCE.sparkScale] &gt;= 0 &amp;&amp; [REFERENCE.sparkScale] &lt;= 1" equals="true" />
+  </Scenario>
+  <Scenario id="steady-hour-6" mode="ACTIVE" time="06:09:22.500" date="2026-12-29" zone="UTC">
+    <Reference id="local-hour-count" name="hourCount" equals="6" epsilon="0.00001" />
+    <Reference id="previous-hour" name="previousHour" equals="5" epsilon="0.00001" />
+    <Reference id="minute-base" name="minuteBase" equals="54" epsilon="0.00001" />
+    <Reference id="hour-minute-base" name="hourMinute" equals="184.5" epsilon="0.00001" />
+    <Visible id="active-group" select="//Group[@name='Active']" count="1" />
+    <Visible id="ambient-group" select="//Group[@name='Ambient']" count="0" />
+    <Reference id="morph-frame" name="frame" equals="48" epsilon="0.00001" />
+    <Reference id="hour-bearing" name="hourAngle" equals="184.6875" epsilon="0.00001" />
+    <Reference id="minute-bearing" name="minuteAngle" equals="56.25" epsilon="0.00001" />
+    <Reference id="seconds-bearing" name="secondAngle" equals="135.0" epsilon="0.00001" />
+    <Attribute id="active-hour-rotation" select="//Group[@name='Active']/Group[@name='HourAlignedFlower']" target="angle" equals="184.6875" epsilon="0.00001" />
+    <Attribute id="active-minute-rotation" select="//Group[@name='Active']/Group[@name='MinuteHand']" target="angle" equals="56.25" epsilon="0.00001" />
+    <Resources id="active-mask" select="//Group[@name='Active']/Group[@name='HourAlignedFlower']//Image" equals="bloom_h6" />
+    <Value id="spark-radius-bounds" expression="[REFERENCE.sparkRadius] &gt;= 20 &amp;&amp; [REFERENCE.sparkRadius] &lt;= 240" equals="true" />
+    <Value id="spark-scale-bounds" expression="[REFERENCE.sparkScale] &gt;= 0 &amp;&amp; [REFERENCE.sparkScale] &lt;= 1" equals="true" />
+  </Scenario>
+  <Scenario id="steady-hour-7" mode="ACTIVE" time="07:09:22.500" date="2026-12-29" zone="UTC">
+    <Reference id="local-hour-count" name="hourCount" equals="7" epsilon="0.00001" />
+    <Reference id="previous-hour" name="previousHour" equals="6" epsilon="0.00001" />
+    <Reference id="minute-base" name="minuteBase" equals="54" epsilon="0.00001" />
+    <Reference id="hour-minute-base" name="hourMinute" equals="214.5" epsilon="0.00001" />
+    <Visible id="active-group" select="//Group[@name='Active']" count="1" />
+    <Visible id="ambient-group" select="//Group[@name='Ambient']" count="0" />
+    <Reference id="morph-frame" name="frame" equals="48" epsilon="0.00001" />
+    <Reference id="hour-bearing" name="hourAngle" equals="214.6875" epsilon="0.00001" />
+    <Reference id="minute-bearing" name="minuteAngle" equals="56.25" epsilon="0.00001" />
+    <Reference id="seconds-bearing" name="secondAngle" equals="135.0" epsilon="0.00001" />
+    <Attribute id="active-hour-rotation" select="//Group[@name='Active']/Group[@name='HourAlignedFlower']" target="angle" equals="214.6875" epsilon="0.00001" />
+    <Attribute id="active-minute-rotation" select="//Group[@name='Active']/Group[@name='MinuteHand']" target="angle" equals="56.25" epsilon="0.00001" />
+    <Resources id="active-mask" select="//Group[@name='Active']/Group[@name='HourAlignedFlower']//Image" equals="bloom_h7" />
+    <Value id="spark-radius-bounds" expression="[REFERENCE.sparkRadius] &gt;= 20 &amp;&amp; [REFERENCE.sparkRadius] &lt;= 240" equals="true" />
+    <Value id="spark-scale-bounds" expression="[REFERENCE.sparkScale] &gt;= 0 &amp;&amp; [REFERENCE.sparkScale] &lt;= 1" equals="true" />
+  </Scenario>
+  <Scenario id="steady-hour-8" mode="ACTIVE" time="08:09:22.500" date="2026-12-29" zone="UTC">
+    <Reference id="local-hour-count" name="hourCount" equals="8" epsilon="0.00001" />
+    <Reference id="previous-hour" name="previousHour" equals="7" epsilon="0.00001" />
+    <Reference id="minute-base" name="minuteBase" equals="54" epsilon="0.00001" />
+    <Reference id="hour-minute-base" name="hourMinute" equals="244.5" epsilon="0.00001" />
+    <Visible id="active-group" select="//Group[@name='Active']" count="1" />
+    <Visible id="ambient-group" select="//Group[@name='Ambient']" count="0" />
+    <Reference id="morph-frame" name="frame" equals="48" epsilon="0.00001" />
+    <Reference id="hour-bearing" name="hourAngle" equals="244.6875" epsilon="0.00001" />
+    <Reference id="minute-bearing" name="minuteAngle" equals="56.25" epsilon="0.00001" />
+    <Reference id="seconds-bearing" name="secondAngle" equals="135.0" epsilon="0.00001" />
+    <Attribute id="active-hour-rotation" select="//Group[@name='Active']/Group[@name='HourAlignedFlower']" target="angle" equals="244.6875" epsilon="0.00001" />
+    <Attribute id="active-minute-rotation" select="//Group[@name='Active']/Group[@name='MinuteHand']" target="angle" equals="56.25" epsilon="0.00001" />
+    <Resources id="active-mask" select="//Group[@name='Active']/Group[@name='HourAlignedFlower']//Image" equals="bloom_h8" />
+    <Value id="spark-radius-bounds" expression="[REFERENCE.sparkRadius] &gt;= 20 &amp;&amp; [REFERENCE.sparkRadius] &lt;= 240" equals="true" />
+    <Value id="spark-scale-bounds" expression="[REFERENCE.sparkScale] &gt;= 0 &amp;&amp; [REFERENCE.sparkScale] &lt;= 1" equals="true" />
+  </Scenario>
+  <Scenario id="steady-hour-9" mode="ACTIVE" time="09:09:22.500" date="2026-12-29" zone="UTC">
+    <Reference id="local-hour-count" name="hourCount" equals="9" epsilon="0.00001" />
+    <Reference id="previous-hour" name="previousHour" equals="8" epsilon="0.00001" />
+    <Reference id="minute-base" name="minuteBase" equals="54" epsilon="0.00001" />
+    <Reference id="hour-minute-base" name="hourMinute" equals="274.5" epsilon="0.00001" />
+    <Visible id="active-group" select="//Group[@name='Active']" count="1" />
+    <Visible id="ambient-group" select="//Group[@name='Ambient']" count="0" />
+    <Reference id="morph-frame" name="frame" equals="48" epsilon="0.00001" />
+    <Reference id="hour-bearing" name="hourAngle" equals="274.6875" epsilon="0.00001" />
+    <Reference id="minute-bearing" name="minuteAngle" equals="56.25" epsilon="0.00001" />
+    <Reference id="seconds-bearing" name="secondAngle" equals="135.0" epsilon="0.00001" />
+    <Attribute id="active-hour-rotation" select="//Group[@name='Active']/Group[@name='HourAlignedFlower']" target="angle" equals="274.6875" epsilon="0.00001" />
+    <Attribute id="active-minute-rotation" select="//Group[@name='Active']/Group[@name='MinuteHand']" target="angle" equals="56.25" epsilon="0.00001" />
+    <Resources id="active-mask" select="//Group[@name='Active']/Group[@name='HourAlignedFlower']//Image" equals="bloom_h9" />
+    <Value id="spark-radius-bounds" expression="[REFERENCE.sparkRadius] &gt;= 20 &amp;&amp; [REFERENCE.sparkRadius] &lt;= 240" equals="true" />
+    <Value id="spark-scale-bounds" expression="[REFERENCE.sparkScale] &gt;= 0 &amp;&amp; [REFERENCE.sparkScale] &lt;= 1" equals="true" />
+  </Scenario>
+  <Scenario id="steady-hour-10" mode="ACTIVE" time="10:09:22.500" date="2026-12-29" zone="UTC">
+    <Reference id="local-hour-count" name="hourCount" equals="10" epsilon="0.00001" />
+    <Reference id="previous-hour" name="previousHour" equals="9" epsilon="0.00001" />
+    <Reference id="minute-base" name="minuteBase" equals="54" epsilon="0.00001" />
+    <Reference id="hour-minute-base" name="hourMinute" equals="304.5" epsilon="0.00001" />
+    <Visible id="active-group" select="//Group[@name='Active']" count="1" />
+    <Visible id="ambient-group" select="//Group[@name='Ambient']" count="0" />
+    <Reference id="morph-frame" name="frame" equals="48" epsilon="0.00001" />
+    <Reference id="hour-bearing" name="hourAngle" equals="304.6875" epsilon="0.00001" />
+    <Reference id="minute-bearing" name="minuteAngle" equals="56.25" epsilon="0.00001" />
+    <Reference id="seconds-bearing" name="secondAngle" equals="135.0" epsilon="0.00001" />
+    <Attribute id="active-hour-rotation" select="//Group[@name='Active']/Group[@name='HourAlignedFlower']" target="angle" equals="304.6875" epsilon="0.00001" />
+    <Attribute id="active-minute-rotation" select="//Group[@name='Active']/Group[@name='MinuteHand']" target="angle" equals="56.25" epsilon="0.00001" />
+    <Resources id="active-mask" select="//Group[@name='Active']/Group[@name='HourAlignedFlower']//Image" equals="bloom_h10" />
+    <Value id="spark-radius-bounds" expression="[REFERENCE.sparkRadius] &gt;= 20 &amp;&amp; [REFERENCE.sparkRadius] &lt;= 240" equals="true" />
+    <Value id="spark-scale-bounds" expression="[REFERENCE.sparkScale] &gt;= 0 &amp;&amp; [REFERENCE.sparkScale] &lt;= 1" equals="true" />
+  </Scenario>
+  <Scenario id="steady-hour-11" mode="ACTIVE" time="11:09:22.500" date="2026-12-29" zone="UTC">
+    <Reference id="local-hour-count" name="hourCount" equals="11" epsilon="0.00001" />
+    <Reference id="previous-hour" name="previousHour" equals="10" epsilon="0.00001" />
+    <Reference id="minute-base" name="minuteBase" equals="54" epsilon="0.00001" />
+    <Reference id="hour-minute-base" name="hourMinute" equals="334.5" epsilon="0.00001" />
+    <Visible id="active-group" select="//Group[@name='Active']" count="1" />
+    <Visible id="ambient-group" select="//Group[@name='Ambient']" count="0" />
+    <Reference id="morph-frame" name="frame" equals="48" epsilon="0.00001" />
+    <Reference id="hour-bearing" name="hourAngle" equals="334.6875" epsilon="0.00001" />
+    <Reference id="minute-bearing" name="minuteAngle" equals="56.25" epsilon="0.00001" />
+    <Reference id="seconds-bearing" name="secondAngle" equals="135.0" epsilon="0.00001" />
+    <Attribute id="active-hour-rotation" select="//Group[@name='Active']/Group[@name='HourAlignedFlower']" target="angle" equals="334.6875" epsilon="0.00001" />
+    <Attribute id="active-minute-rotation" select="//Group[@name='Active']/Group[@name='MinuteHand']" target="angle" equals="56.25" epsilon="0.00001" />
+    <Resources id="active-mask" select="//Group[@name='Active']/Group[@name='HourAlignedFlower']//Image" equals="bloom_h11" />
+    <Value id="spark-radius-bounds" expression="[REFERENCE.sparkRadius] &gt;= 20 &amp;&amp; [REFERENCE.sparkRadius] &lt;= 240" equals="true" />
+    <Value id="spark-scale-bounds" expression="[REFERENCE.sparkScale] &gt;= 0 &amp;&amp; [REFERENCE.sparkScale] &lt;= 1" equals="true" />
+  </Scenario>
+  <Scenario id="steady-hour-12" mode="ACTIVE" time="12:09:22.500" date="2026-12-29" zone="UTC">
+    <Reference id="local-hour-count" name="hourCount" equals="12" epsilon="0.00001" />
+    <Reference id="previous-hour" name="previousHour" equals="11" epsilon="0.00001" />
+    <Reference id="minute-base" name="minuteBase" equals="54" epsilon="0.00001" />
+    <Reference id="hour-minute-base" name="hourMinute" equals="4.5" epsilon="0.00001" />
+    <Visible id="active-group" select="//Group[@name='Active']" count="1" />
+    <Visible id="ambient-group" select="//Group[@name='Ambient']" count="0" />
+    <Reference id="morph-frame" name="frame" equals="48" epsilon="0.00001" />
+    <Reference id="hour-bearing" name="hourAngle" equals="4.6875" epsilon="0.00001" />
+    <Reference id="minute-bearing" name="minuteAngle" equals="56.25" epsilon="0.00001" />
+    <Reference id="seconds-bearing" name="secondAngle" equals="135.0" epsilon="0.00001" />
+    <Attribute id="active-hour-rotation" select="//Group[@name='Active']/Group[@name='HourAlignedFlower']" target="angle" equals="4.6875" epsilon="0.00001" />
+    <Attribute id="active-minute-rotation" select="//Group[@name='Active']/Group[@name='MinuteHand']" target="angle" equals="56.25" epsilon="0.00001" />
+    <Resources id="active-mask" select="//Group[@name='Active']/Group[@name='HourAlignedFlower']//Image" equals="bloom_h12" />
+    <Value id="spark-radius-bounds" expression="[REFERENCE.sparkRadius] &gt;= 20 &amp;&amp; [REFERENCE.sparkRadius] &lt;= 240" equals="true" />
+    <Value id="spark-scale-bounds" expression="[REFERENCE.sparkScale] &gt;= 0 &amp;&amp; [REFERENCE.sparkScale] &lt;= 1" equals="true" />
+  </Scenario>
+  <Scenario id="late-twelve" mode="ACTIVE" time="12:59:59.999" date="2026-12-29" zone="UTC">
+    <Reference id="local-hour-count" name="hourCount" equals="12" epsilon="0.00001" />
+    <Reference id="previous-hour" name="previousHour" equals="11" epsilon="0.00001" />
+    <Reference id="minute-base" name="minuteBase" equals="354" epsilon="0.00001" />
+    <Reference id="hour-minute-base" name="hourMinute" equals="29.5" epsilon="0.00001" />
+    <Visible id="active-group" select="//Group[@name='Active']" count="1" />
+    <Visible id="ambient-group" select="//Group[@name='Ambient']" count="0" />
+    <Reference id="morph-frame" name="frame" equals="48" epsilon="0.00001" />
+    <Reference id="hour-bearing" name="hourAngle" equals="29.999991666666666" epsilon="0.00001" />
+    <Reference id="minute-bearing" name="minuteAngle" equals="359.9999" epsilon="0.00001" />
+    <Reference id="seconds-bearing" name="secondAngle" equals="359.994" epsilon="0.00001" />
+    <Attribute id="active-hour-rotation" select="//Group[@name='Active']/Group[@name='HourAlignedFlower']" target="angle" equals="29.999991666666666" epsilon="0.00001" />
+    <Attribute id="active-minute-rotation" select="//Group[@name='Active']/Group[@name='MinuteHand']" target="angle" equals="359.9999" epsilon="0.00001" />
+    <Resources id="active-mask" select="//Group[@name='Active']/Group[@name='HourAlignedFlower']//Image" equals="bloom_h12" />
+    <Value id="spark-radius-bounds" expression="[REFERENCE.sparkRadius] &gt;= 20 &amp;&amp; [REFERENCE.sparkRadius] &lt;= 240" equals="true" />
+    <Value id="spark-scale-bounds" expression="[REFERENCE.sparkScale] &gt;= 0 &amp;&amp; [REFERENCE.sparkScale] &lt;= 1" equals="true" />
+  </Scenario>
+  <Scenario id="reset-start" mode="ACTIVE" time="13:00:00.000" date="2026-12-29" zone="UTC">
+    <Reference id="local-hour-count" name="hourCount" equals="1" epsilon="0.00001" />
+    <Reference id="previous-hour" name="previousHour" equals="12" epsilon="0.00001" />
+    <Reference id="minute-base" name="minuteBase" equals="0" epsilon="0.00001" />
+    <Reference id="hour-minute-base" name="hourMinute" equals="30.0" epsilon="0.00001" />
+    <Visible id="active-group" select="//Group[@name='Active']" count="1" />
+    <Visible id="ambient-group" select="//Group[@name='Ambient']" count="0" />
+    <Reference id="morph-frame" name="frame" equals="0" epsilon="0.00001" />
+    <Reference id="hour-bearing" name="hourAngle" equals="30.0" epsilon="0.00001" />
+    <Reference id="minute-bearing" name="minuteAngle" equals="0.0" epsilon="0.00001" />
+    <Reference id="seconds-bearing" name="secondAngle" equals="0" epsilon="0.00001" />
+    <Attribute id="active-hour-rotation" select="//Group[@name='Active']/Group[@name='HourAlignedFlower']" target="angle" equals="30.0" epsilon="0.00001" />
+    <Attribute id="active-minute-rotation" select="//Group[@name='Active']/Group[@name='MinuteHand']" target="angle" equals="0.0" epsilon="0.00001" />
+    <Resources id="active-mask" select="//Group[@name='Active']/Group[@name='HourAlignedFlower']//Image" equals="bloom_h12" />
+    <Value id="spark-radius-bounds" expression="[REFERENCE.sparkRadius] &gt;= 20 &amp;&amp; [REFERENCE.sparkRadius] &lt;= 240" equals="true" />
+    <Value id="spark-scale-bounds" expression="[REFERENCE.sparkScale] &gt;= 0 &amp;&amp; [REFERENCE.sparkScale] &lt;= 1" equals="true" />
+  </Scenario>
+  <Scenario id="reset-mid-morph" mode="ACTIVE" time="13:00:00.500" date="2026-12-29" zone="UTC">
+    <Reference id="local-hour-count" name="hourCount" equals="1" epsilon="0.00001" />
+    <Reference id="previous-hour" name="previousHour" equals="12" epsilon="0.00001" />
+    <Reference id="minute-base" name="minuteBase" equals="0" epsilon="0.00001" />
+    <Reference id="hour-minute-base" name="hourMinute" equals="30.0" epsilon="0.00001" />
+    <Visible id="active-group" select="//Group[@name='Active']" count="1" />
+    <Visible id="ambient-group" select="//Group[@name='Ambient']" count="0" />
+    <Reference id="morph-frame" name="frame" equals="21" epsilon="0.00001" />
+    <Reference id="hour-bearing" name="hourAngle" equals="30.004166666666666" epsilon="0.00001" />
+    <Reference id="minute-bearing" name="minuteAngle" equals="0.05" epsilon="0.00001" />
+    <Reference id="seconds-bearing" name="secondAngle" equals="3.0" epsilon="0.00001" />
+    <Attribute id="active-hour-rotation" select="//Group[@name='Active']/Group[@name='HourAlignedFlower']" target="angle" equals="30.004166666666666" epsilon="0.00001" />
+    <Attribute id="active-minute-rotation" select="//Group[@name='Active']/Group[@name='MinuteHand']" target="angle" equals="0.05" epsilon="0.00001" />
+    <Resources id="active-mask" select="//Group[@name='Active']/Group[@name='HourAlignedFlower']//Image" equals="bloom_m1_21" />
+    <Value id="spark-radius-bounds" expression="[REFERENCE.sparkRadius] &gt;= 20 &amp;&amp; [REFERENCE.sparkRadius] &lt;= 240" equals="true" />
+    <Value id="spark-scale-bounds" expression="[REFERENCE.sparkScale] &gt;= 0 &amp;&amp; [REFERENCE.sparkScale] &lt;= 1" equals="true" />
+  </Scenario>
+  <Scenario id="reset-end" mode="ACTIVE" time="13:00:01.160" date="2026-12-29" zone="UTC">
+    <Reference id="local-hour-count" name="hourCount" equals="1" epsilon="0.00001" />
+    <Reference id="previous-hour" name="previousHour" equals="12" epsilon="0.00001" />
+    <Reference id="minute-base" name="minuteBase" equals="0" epsilon="0.00001" />
+    <Reference id="hour-minute-base" name="hourMinute" equals="30.0" epsilon="0.00001" />
+    <Visible id="active-group" select="//Group[@name='Active']" count="1" />
+    <Visible id="ambient-group" select="//Group[@name='Ambient']" count="0" />
+    <Reference id="morph-frame" name="frame" equals="48" epsilon="0.00001" />
+    <Reference id="hour-bearing" name="hourAngle" equals="30.009666666666668" epsilon="0.00001" />
+    <Reference id="minute-bearing" name="minuteAngle" equals="0.11599999999999999" epsilon="0.00001" />
+    <Reference id="seconds-bearing" name="secondAngle" equals="6.959999999999999" epsilon="0.00001" />
+    <Attribute id="active-hour-rotation" select="//Group[@name='Active']/Group[@name='HourAlignedFlower']" target="angle" equals="30.009666666666668" epsilon="0.00001" />
+    <Attribute id="active-minute-rotation" select="//Group[@name='Active']/Group[@name='MinuteHand']" target="angle" equals="0.11599999999999999" epsilon="0.00001" />
+    <Resources id="active-mask" select="//Group[@name='Active']/Group[@name='HourAlignedFlower']//Image" equals="bloom_h1" />
+    <Value id="spark-radius-bounds" expression="[REFERENCE.sparkRadius] &gt;= 20 &amp;&amp; [REFERENCE.sparkRadius] &lt;= 240" equals="true" />
+    <Value id="spark-scale-bounds" expression="[REFERENCE.sparkScale] &gt;= 0 &amp;&amp; [REFERENCE.sparkScale] &lt;= 1" equals="true" />
+  </Scenario>
+  <Scenario id="six-middle-morph" mode="ACTIVE" time="06:00:00.500" date="2026-12-29" zone="UTC">
+    <Reference id="local-hour-count" name="hourCount" equals="6" epsilon="0.00001" />
+    <Reference id="previous-hour" name="previousHour" equals="5" epsilon="0.00001" />
+    <Reference id="minute-base" name="minuteBase" equals="0" epsilon="0.00001" />
+    <Reference id="hour-minute-base" name="hourMinute" equals="180.0" epsilon="0.00001" />
+    <Visible id="active-group" select="//Group[@name='Active']" count="1" />
+    <Visible id="ambient-group" select="//Group[@name='Ambient']" count="0" />
+    <Reference id="morph-frame" name="frame" equals="21" epsilon="0.00001" />
+    <Reference id="hour-bearing" name="hourAngle" equals="180.00416666666666" epsilon="0.00001" />
+    <Reference id="minute-bearing" name="minuteAngle" equals="0.05" epsilon="0.00001" />
+    <Reference id="seconds-bearing" name="secondAngle" equals="3.0" epsilon="0.00001" />
+    <Attribute id="active-hour-rotation" select="//Group[@name='Active']/Group[@name='HourAlignedFlower']" target="angle" equals="180.00416666666666" epsilon="0.00001" />
+    <Attribute id="active-minute-rotation" select="//Group[@name='Active']/Group[@name='MinuteHand']" target="angle" equals="0.05" epsilon="0.00001" />
+    <Resources id="active-mask" select="//Group[@name='Active']/Group[@name='HourAlignedFlower']//Image" equals="bloom_m6_21" />
+    <Value id="spark-radius-bounds" expression="[REFERENCE.sparkRadius] &gt;= 20 &amp;&amp; [REFERENCE.sparkRadius] &lt;= 240" equals="true" />
+    <Value id="spark-scale-bounds" expression="[REFERENCE.sparkScale] &gt;= 0 &amp;&amp; [REFERENCE.sparkScale] &lt;= 1" equals="true" />
+  </Scenario>
+  <Scenario id="midnight-start" mode="ACTIVE" time="00:00:00.000" date="2026-12-29" zone="UTC">
+    <Reference id="local-hour-count" name="hourCount" equals="12" epsilon="0.00001" />
+    <Reference id="previous-hour" name="previousHour" equals="11" epsilon="0.00001" />
+    <Reference id="minute-base" name="minuteBase" equals="0" epsilon="0.00001" />
+    <Reference id="hour-minute-base" name="hourMinute" equals="0.0" epsilon="0.00001" />
+    <Visible id="active-group" select="//Group[@name='Active']" count="1" />
+    <Visible id="ambient-group" select="//Group[@name='Ambient']" count="0" />
+    <Reference id="morph-frame" name="frame" equals="0" epsilon="0.00001" />
+    <Reference id="hour-bearing" name="hourAngle" equals="0.0" epsilon="0.00001" />
+    <Reference id="minute-bearing" name="minuteAngle" equals="0.0" epsilon="0.00001" />
+    <Reference id="seconds-bearing" name="secondAngle" equals="0" epsilon="0.00001" />
+    <Attribute id="active-hour-rotation" select="//Group[@name='Active']/Group[@name='HourAlignedFlower']" target="angle" equals="0.0" epsilon="0.00001" />
+    <Attribute id="active-minute-rotation" select="//Group[@name='Active']/Group[@name='MinuteHand']" target="angle" equals="0.0" epsilon="0.00001" />
+    <Resources id="active-mask" select="//Group[@name='Active']/Group[@name='HourAlignedFlower']//Image" equals="bloom_h11" />
+    <Value id="spark-radius-bounds" expression="[REFERENCE.sparkRadius] &gt;= 20 &amp;&amp; [REFERENCE.sparkRadius] &lt;= 240" equals="true" />
+    <Value id="spark-scale-bounds" expression="[REFERENCE.sparkScale] &gt;= 0 &amp;&amp; [REFERENCE.sparkScale] &lt;= 1" equals="true" />
+  </Scenario>
+  <Scenario id="midnight-end" mode="ACTIVE" time="00:00:01.160" date="2026-12-29" zone="UTC">
+    <Reference id="local-hour-count" name="hourCount" equals="12" epsilon="0.00001" />
+    <Reference id="previous-hour" name="previousHour" equals="11" epsilon="0.00001" />
+    <Reference id="minute-base" name="minuteBase" equals="0" epsilon="0.00001" />
+    <Reference id="hour-minute-base" name="hourMinute" equals="0.0" epsilon="0.00001" />
+    <Visible id="active-group" select="//Group[@name='Active']" count="1" />
+    <Visible id="ambient-group" select="//Group[@name='Ambient']" count="0" />
+    <Reference id="morph-frame" name="frame" equals="48" epsilon="0.00001" />
+    <Reference id="hour-bearing" name="hourAngle" equals="0.009666666666666665" epsilon="0.00001" />
+    <Reference id="minute-bearing" name="minuteAngle" equals="0.11599999999999999" epsilon="0.00001" />
+    <Reference id="seconds-bearing" name="secondAngle" equals="6.959999999999999" epsilon="0.00001" />
+    <Attribute id="active-hour-rotation" select="//Group[@name='Active']/Group[@name='HourAlignedFlower']" target="angle" equals="0.009666666666666665" epsilon="0.00001" />
+    <Attribute id="active-minute-rotation" select="//Group[@name='Active']/Group[@name='MinuteHand']" target="angle" equals="0.11599999999999999" epsilon="0.00001" />
+    <Resources id="active-mask" select="//Group[@name='Active']/Group[@name='HourAlignedFlower']//Image" equals="bloom_h12" />
+    <Value id="spark-radius-bounds" expression="[REFERENCE.sparkRadius] &gt;= 20 &amp;&amp; [REFERENCE.sparkRadius] &lt;= 240" equals="true" />
+    <Value id="spark-scale-bounds" expression="[REFERENCE.sparkScale] &gt;= 0 &amp;&amp; [REFERENCE.sparkScale] &lt;= 1" equals="true" />
+  </Scenario>
+  <Scenario id="instant-motion-setting" mode="ACTIVE" time="06:00:00.500" date="2026-12-29" zone="UTC">
+    <Set name="CONFIGURATION.motion" type="string" value="still" />
+    <Reference id="local-hour-count" name="hourCount" equals="6" epsilon="0.00001" />
+    <Reference id="previous-hour" name="previousHour" equals="5" epsilon="0.00001" />
+    <Reference id="minute-base" name="minuteBase" equals="0" epsilon="0.00001" />
+    <Reference id="hour-minute-base" name="hourMinute" equals="180.0" epsilon="0.00001" />
+    <Visible id="active-group" select="//Group[@name='Active']" count="1" />
+    <Visible id="ambient-group" select="//Group[@name='Ambient']" count="0" />
+    <Reference id="morph-frame" name="frame" equals="48" epsilon="0.00001" />
+    <Reference id="hour-bearing" name="hourAngle" equals="180.00416666666666" epsilon="0.00001" />
+    <Reference id="minute-bearing" name="minuteAngle" equals="0.05" epsilon="0.00001" />
+    <Reference id="seconds-bearing" name="secondAngle" equals="3.0" epsilon="0.00001" />
+    <Attribute id="active-hour-rotation" select="//Group[@name='Active']/Group[@name='HourAlignedFlower']" target="angle" equals="180.00416666666666" epsilon="0.00001" />
+    <Attribute id="active-minute-rotation" select="//Group[@name='Active']/Group[@name='MinuteHand']" target="angle" equals="0.05" epsilon="0.00001" />
+    <Resources id="active-mask" select="//Group[@name='Active']/Group[@name='HourAlignedFlower']//Image" equals="bloom_h6" />
+    <Value id="spark-radius-bounds" expression="[REFERENCE.sparkRadius] &gt;= 20 &amp;&amp; [REFERENCE.sparkRadius] &lt;= 240" equals="true" />
+    <Value id="spark-scale-bounds" expression="[REFERENCE.sparkScale] &gt;= 0 &amp;&amp; [REFERENCE.sparkScale] &lt;= 1" equals="true" />
+  </Scenario>
+  <Scenario id="aod-steady-1" mode="AMBIENT" time="10:09:00.000" date="2026-12-29" zone="UTC">
+    <Reference id="local-hour-count" name="hourCount" equals="10" epsilon="0.00001" />
+    <Reference id="previous-hour" name="previousHour" equals="9" epsilon="0.00001" />
+    <Reference id="minute-base" name="minuteBase" equals="54" epsilon="0.00001" />
+    <Reference id="hour-minute-base" name="hourMinute" equals="304.5" epsilon="0.00001" />
+    <Visible id="active-group" select="//Group[@name='Active']" count="0" />
+    <Visible id="ambient-group" select="//Group[@name='Ambient']" count="1" />
+    <Visible id="spark-absent" select="//Group[@name='Active']/Group[@name='Spark']" count="0" />
+    <Attribute id="ambient-hour-rotation" select="//Group[@name='Ambient']/Group[@name='HourAlignedFlower']" target="angle" equals="304.5" epsilon="0.00001" />
+    <Attribute id="ambient-minute-rotation" select="//Group[@name='Ambient']/Group[@name='MinuteHand']" target="angle" equals="54" epsilon="0.00001" />
+    <Resources id="ambient-mask" select="//Group[@name='Ambient']/Group[@name='HourAlignedFlower']//Image" equals="bloom_a10" />
+  </Scenario>
+  <Scenario id="aod-steady-2" mode="AMBIENT" time="10:09:59.999" date="2026-12-29" zone="UTC">
+    <Reference id="local-hour-count" name="hourCount" equals="10" epsilon="0.00001" />
+    <Reference id="previous-hour" name="previousHour" equals="9" epsilon="0.00001" />
+    <Reference id="minute-base" name="minuteBase" equals="54" epsilon="0.00001" />
+    <Reference id="hour-minute-base" name="hourMinute" equals="304.5" epsilon="0.00001" />
+    <Visible id="active-group" select="//Group[@name='Active']" count="0" />
+    <Visible id="ambient-group" select="//Group[@name='Ambient']" count="1" />
+    <Visible id="spark-absent" select="//Group[@name='Active']/Group[@name='Spark']" count="0" />
+    <Attribute id="ambient-hour-rotation" select="//Group[@name='Ambient']/Group[@name='HourAlignedFlower']" target="angle" equals="304.5" epsilon="0.00001" />
+    <Attribute id="ambient-minute-rotation" select="//Group[@name='Ambient']/Group[@name='MinuteHand']" target="angle" equals="54" epsilon="0.00001" />
+    <Resources id="ambient-mask" select="//Group[@name='Ambient']/Group[@name='HourAlignedFlower']//Image" equals="bloom_a10" />
+  </Scenario>
+  <Scenario id="aod-midnight" mode="AMBIENT" time="00:00:00.500" date="2026-12-29" zone="UTC">
+    <Reference id="local-hour-count" name="hourCount" equals="12" epsilon="0.00001" />
+    <Reference id="previous-hour" name="previousHour" equals="11" epsilon="0.00001" />
+    <Reference id="minute-base" name="minuteBase" equals="0" epsilon="0.00001" />
+    <Reference id="hour-minute-base" name="hourMinute" equals="0.0" epsilon="0.00001" />
+    <Visible id="active-group" select="//Group[@name='Active']" count="0" />
+    <Visible id="ambient-group" select="//Group[@name='Ambient']" count="1" />
+    <Visible id="spark-absent" select="//Group[@name='Active']/Group[@name='Spark']" count="0" />
+    <Attribute id="ambient-hour-rotation" select="//Group[@name='Ambient']/Group[@name='HourAlignedFlower']" target="angle" equals="0.0" epsilon="0.00001" />
+    <Attribute id="ambient-minute-rotation" select="//Group[@name='Ambient']/Group[@name='MinuteHand']" target="angle" equals="0" epsilon="0.00001" />
+    <Resources id="ambient-mask" select="//Group[@name='Ambient']/Group[@name='HourAlignedFlower']//Image" equals="bloom_a12" />
+  </Scenario>
+  <Scenario id="palette-original" mode="ACTIVE" time="10:09:22.500" date="2026-12-29" zone="UTC">
+    <Set name="CONFIGURATION.palette" type="string" value="original" />
+    <Value id="palette-role-0" expression="[CONFIGURATION.palette.0]" equals="#B19AFB" />
+    <Value id="palette-role-1" expression="[CONFIGURATION.palette.1]" equals="#E6DEFF" />
+    <Value id="palette-role-2" expression="[CONFIGURATION.palette.2]" equals="#FFEA98" />
+    <Value id="palette-role-3" expression="[CONFIGURATION.palette.3]" equals="#342068" />
+    <Reference id="local-hour-count" name="hourCount" equals="10" epsilon="0.00001" />
+    <Reference id="previous-hour" name="previousHour" equals="9" epsilon="0.00001" />
+    <Reference id="minute-base" name="minuteBase" equals="54" epsilon="0.00001" />
+    <Reference id="hour-minute-base" name="hourMinute" equals="304.5" epsilon="0.00001" />
+    <Visible id="active-group" select="//Group[@name='Active']" count="1" />
+    <Visible id="ambient-group" select="//Group[@name='Ambient']" count="0" />
+    <Reference id="morph-frame" name="frame" equals="48" epsilon="0.00001" />
+    <Reference id="hour-bearing" name="hourAngle" equals="304.6875" epsilon="0.00001" />
+    <Reference id="minute-bearing" name="minuteAngle" equals="56.25" epsilon="0.00001" />
+    <Reference id="seconds-bearing" name="secondAngle" equals="135.0" epsilon="0.00001" />
+    <Attribute id="active-hour-rotation" select="//Group[@name='Active']/Group[@name='HourAlignedFlower']" target="angle" equals="304.6875" epsilon="0.00001" />
+    <Attribute id="active-minute-rotation" select="//Group[@name='Active']/Group[@name='MinuteHand']" target="angle" equals="56.25" epsilon="0.00001" />
+    <Resources id="active-mask" select="//Group[@name='Active']/Group[@name='HourAlignedFlower']//Image" equals="bloom_h10" />
+    <Value id="spark-radius-bounds" expression="[REFERENCE.sparkRadius] &gt;= 20 &amp;&amp; [REFERENCE.sparkRadius] &lt;= 240" equals="true" />
+    <Value id="spark-scale-bounds" expression="[REFERENCE.sparkScale] &gt;= 0 &amp;&amp; [REFERENCE.sparkScale] &lt;= 1" equals="true" />
+  </Scenario>
+  <Scenario id="palette-peony" mode="ACTIVE" time="10:09:22.500" date="2026-12-29" zone="UTC">
+    <Set name="CONFIGURATION.palette" type="string" value="peony" />
+    <Value id="palette-role-0" expression="[CONFIGURATION.palette.0]" equals="#FF88B5" />
+    <Value id="palette-role-1" expression="[CONFIGURATION.palette.1]" equals="#FFD6E8" />
+    <Value id="palette-role-2" expression="[CONFIGURATION.palette.2]" equals="#E3FB98" />
+    <Value id="palette-role-3" expression="[CONFIGURATION.palette.3]" equals="#57173A" />
+    <Reference id="local-hour-count" name="hourCount" equals="10" epsilon="0.00001" />
+    <Reference id="previous-hour" name="previousHour" equals="9" epsilon="0.00001" />
+    <Reference id="minute-base" name="minuteBase" equals="54" epsilon="0.00001" />
+    <Reference id="hour-minute-base" name="hourMinute" equals="304.5" epsilon="0.00001" />
+    <Visible id="active-group" select="//Group[@name='Active']" count="1" />
+    <Visible id="ambient-group" select="//Group[@name='Ambient']" count="0" />
+    <Reference id="morph-frame" name="frame" equals="48" epsilon="0.00001" />
+    <Reference id="hour-bearing" name="hourAngle" equals="304.6875" epsilon="0.00001" />
+    <Reference id="minute-bearing" name="minuteAngle" equals="56.25" epsilon="0.00001" />
+    <Reference id="seconds-bearing" name="secondAngle" equals="135.0" epsilon="0.00001" />
+    <Attribute id="active-hour-rotation" select="//Group[@name='Active']/Group[@name='HourAlignedFlower']" target="angle" equals="304.6875" epsilon="0.00001" />
+    <Attribute id="active-minute-rotation" select="//Group[@name='Active']/Group[@name='MinuteHand']" target="angle" equals="56.25" epsilon="0.00001" />
+    <Resources id="active-mask" select="//Group[@name='Active']/Group[@name='HourAlignedFlower']//Image" equals="bloom_h10" />
+    <Value id="spark-radius-bounds" expression="[REFERENCE.sparkRadius] &gt;= 20 &amp;&amp; [REFERENCE.sparkRadius] &lt;= 240" equals="true" />
+    <Value id="spark-scale-bounds" expression="[REFERENCE.sparkScale] &gt;= 0 &amp;&amp; [REFERENCE.sparkScale] &lt;= 1" equals="true" />
+  </Scenario>
+  <Scenario id="palette-mint" mode="ACTIVE" time="10:09:22.500" date="2026-12-29" zone="UTC">
+    <Set name="CONFIGURATION.palette" type="string" value="mint" />
+    <Value id="palette-role-0" expression="[CONFIGURATION.palette.0]" equals="#64D9AC" />
+    <Value id="palette-role-1" expression="[CONFIGURATION.palette.1]" equals="#C2FFED" />
+    <Value id="palette-role-2" expression="[CONFIGURATION.palette.2]" equals="#FFF0AD" />
+    <Value id="palette-role-3" expression="[CONFIGURATION.palette.3]" equals="#0E4434" />
+    <Reference id="local-hour-count" name="hourCount" equals="10" epsilon="0.00001" />
+    <Reference id="previous-hour" name="previousHour" equals="9" epsilon="0.00001" />
+    <Reference id="minute-base" name="minuteBase" equals="54" epsilon="0.00001" />
+    <Reference id="hour-minute-base" name="hourMinute" equals="304.5" epsilon="0.00001" />
+    <Visible id="active-group" select="//Group[@name='Active']" count="1" />
+    <Visible id="ambient-group" select="//Group[@name='Ambient']" count="0" />
+    <Reference id="morph-frame" name="frame" equals="48" epsilon="0.00001" />
+    <Reference id="hour-bearing" name="hourAngle" equals="304.6875" epsilon="0.00001" />
+    <Reference id="minute-bearing" name="minuteAngle" equals="56.25" epsilon="0.00001" />
+    <Reference id="seconds-bearing" name="secondAngle" equals="135.0" epsilon="0.00001" />
+    <Attribute id="active-hour-rotation" select="//Group[@name='Active']/Group[@name='HourAlignedFlower']" target="angle" equals="304.6875" epsilon="0.00001" />
+    <Attribute id="active-minute-rotation" select="//Group[@name='Active']/Group[@name='MinuteHand']" target="angle" equals="56.25" epsilon="0.00001" />
+    <Resources id="active-mask" select="//Group[@name='Active']/Group[@name='HourAlignedFlower']//Image" equals="bloom_h10" />
+    <Value id="spark-radius-bounds" expression="[REFERENCE.sparkRadius] &gt;= 20 &amp;&amp; [REFERENCE.sparkRadius] &lt;= 240" equals="true" />
+    <Value id="spark-scale-bounds" expression="[REFERENCE.sparkScale] &gt;= 0 &amp;&amp; [REFERENCE.sparkScale] &lt;= 1" equals="true" />
+  </Scenario>
+  <Scenario id="palette-apricot" mode="ACTIVE" time="10:09:22.500" date="2026-12-29" zone="UTC">
+    <Set name="CONFIGURATION.palette" type="string" value="apricot" />
+    <Value id="palette-role-0" expression="[CONFIGURATION.palette.0]" equals="#FFAB78" />
+    <Value id="palette-role-1" expression="[CONFIGURATION.palette.1]" equals="#FFDCC7" />
+    <Value id="palette-role-2" expression="[CONFIGURATION.palette.2]" equals="#B5F8F1" />
+    <Value id="palette-role-3" expression="[CONFIGURATION.palette.3]" equals="#742F23" />
+    <Reference id="local-hour-count" name="hourCount" equals="10" epsilon="0.00001" />
+    <Reference id="previous-hour" name="previousHour" equals="9" epsilon="0.00001" />
+    <Reference id="minute-base" name="minuteBase" equals="54" epsilon="0.00001" />
+    <Reference id="hour-minute-base" name="hourMinute" equals="304.5" epsilon="0.00001" />
+    <Visible id="active-group" select="//Group[@name='Active']" count="1" />
+    <Visible id="ambient-group" select="//Group[@name='Ambient']" count="0" />
+    <Reference id="morph-frame" name="frame" equals="48" epsilon="0.00001" />
+    <Reference id="hour-bearing" name="hourAngle" equals="304.6875" epsilon="0.00001" />
+    <Reference id="minute-bearing" name="minuteAngle" equals="56.25" epsilon="0.00001" />
+    <Reference id="seconds-bearing" name="secondAngle" equals="135.0" epsilon="0.00001" />
+    <Attribute id="active-hour-rotation" select="//Group[@name='Active']/Group[@name='HourAlignedFlower']" target="angle" equals="304.6875" epsilon="0.00001" />
+    <Attribute id="active-minute-rotation" select="//Group[@name='Active']/Group[@name='MinuteHand']" target="angle" equals="56.25" epsilon="0.00001" />
+    <Resources id="active-mask" select="//Group[@name='Active']/Group[@name='HourAlignedFlower']//Image" equals="bloom_h10" />
+    <Value id="spark-radius-bounds" expression="[REFERENCE.sparkRadius] &gt;= 20 &amp;&amp; [REFERENCE.sparkRadius] &lt;= 240" equals="true" />
+    <Value id="spark-scale-bounds" expression="[REFERENCE.sparkScale] &gt;= 0 &amp;&amp; [REFERENCE.sparkScale] &lt;= 1" equals="true" />
+  </Scenario>
+  <Scenario id="palette-glacier" mode="ACTIVE" time="10:09:22.500" date="2026-12-29" zone="UTC">
+    <Set name="CONFIGURATION.palette" type="string" value="glacier" />
+    <Value id="palette-role-0" expression="[CONFIGURATION.palette.0]" equals="#85C8F2" />
+    <Value id="palette-role-1" expression="[CONFIGURATION.palette.1]" equals="#E1F2FF" />
+    <Value id="palette-role-2" expression="[CONFIGURATION.palette.2]" equals="#FFE2AC" />
+    <Value id="palette-role-3" expression="[CONFIGURATION.palette.3]" equals="#194263" />
+    <Reference id="local-hour-count" name="hourCount" equals="10" epsilon="0.00001" />
+    <Reference id="previous-hour" name="previousHour" equals="9" epsilon="0.00001" />
+    <Reference id="minute-base" name="minuteBase" equals="54" epsilon="0.00001" />
+    <Reference id="hour-minute-base" name="hourMinute" equals="304.5" epsilon="0.00001" />
+    <Visible id="active-group" select="//Group[@name='Active']" count="1" />
+    <Visible id="ambient-group" select="//Group[@name='Ambient']" count="0" />
+    <Reference id="morph-frame" name="frame" equals="48" epsilon="0.00001" />
+    <Reference id="hour-bearing" name="hourAngle" equals="304.6875" epsilon="0.00001" />
+    <Reference id="minute-bearing" name="minuteAngle" equals="56.25" epsilon="0.00001" />
+    <Reference id="seconds-bearing" name="secondAngle" equals="135.0" epsilon="0.00001" />
+    <Attribute id="active-hour-rotation" select="//Group[@name='Active']/Group[@name='HourAlignedFlower']" target="angle" equals="304.6875" epsilon="0.00001" />
+    <Attribute id="active-minute-rotation" select="//Group[@name='Active']/Group[@name='MinuteHand']" target="angle" equals="56.25" epsilon="0.00001" />
+    <Resources id="active-mask" select="//Group[@name='Active']/Group[@name='HourAlignedFlower']//Image" equals="bloom_h10" />
+    <Value id="spark-radius-bounds" expression="[REFERENCE.sparkRadius] &gt;= 20 &amp;&amp; [REFERENCE.sparkRadius] &lt;= 240" equals="true" />
+    <Value id="spark-scale-bounds" expression="[REFERENCE.sparkScale] &gt;= 0 &amp;&amp; [REFERENCE.sparkScale] &lt;= 1" equals="true" />
+  </Scenario>
+  <Scenario id="palette-matcha" mode="ACTIVE" time="10:09:22.500" date="2026-12-29" zone="UTC">
+    <Set name="CONFIGURATION.palette" type="string" value="matcha" />
+    <Value id="palette-role-0" expression="[CONFIGURATION.palette.0]" equals="#B5D983" />
+    <Value id="palette-role-1" expression="[CONFIGURATION.palette.1]" equals="#EFF7D3" />
+    <Value id="palette-role-2" expression="[CONFIGURATION.palette.2]" equals="#FFC7D9" />
+    <Value id="palette-role-3" expression="[CONFIGURATION.palette.3]" equals="#344616" />
+    <Reference id="local-hour-count" name="hourCount" equals="10" epsilon="0.00001" />
+    <Reference id="previous-hour" name="previousHour" equals="9" epsilon="0.00001" />
+    <Reference id="minute-base" name="minuteBase" equals="54" epsilon="0.00001" />
+    <Reference id="hour-minute-base" name="hourMinute" equals="304.5" epsilon="0.00001" />
+    <Visible id="active-group" select="//Group[@name='Active']" count="1" />
+    <Visible id="ambient-group" select="//Group[@name='Ambient']" count="0" />
+    <Reference id="morph-frame" name="frame" equals="48" epsilon="0.00001" />
+    <Reference id="hour-bearing" name="hourAngle" equals="304.6875" epsilon="0.00001" />
+    <Reference id="minute-bearing" name="minuteAngle" equals="56.25" epsilon="0.00001" />
+    <Reference id="seconds-bearing" name="secondAngle" equals="135.0" epsilon="0.00001" />
+    <Attribute id="active-hour-rotation" select="//Group[@name='Active']/Group[@name='HourAlignedFlower']" target="angle" equals="304.6875" epsilon="0.00001" />
+    <Attribute id="active-minute-rotation" select="//Group[@name='Active']/Group[@name='MinuteHand']" target="angle" equals="56.25" epsilon="0.00001" />
+    <Resources id="active-mask" select="//Group[@name='Active']/Group[@name='HourAlignedFlower']//Image" equals="bloom_h10" />
+    <Value id="spark-radius-bounds" expression="[REFERENCE.sparkRadius] &gt;= 20 &amp;&amp; [REFERENCE.sparkRadius] &lt;= 240" equals="true" />
+    <Value id="spark-scale-bounds" expression="[REFERENCE.sparkScale] &gt;= 0 &amp;&amp; [REFERENCE.sparkScale] &lt;= 1" equals="true" />
+  </Scenario>
+  <Scenario id="palette-dusk" mode="ACTIVE" time="10:09:22.500" date="2026-12-29" zone="UTC">
+    <Set name="CONFIGURATION.palette" type="string" value="dusk" />
+    <Value id="palette-role-0" expression="[CONFIGURATION.palette.0]" equals="#BFADC9" />
+    <Value id="palette-role-1" expression="[CONFIGURATION.palette.1]" equals="#F5E9F8" />
+    <Value id="palette-role-2" expression="[CONFIGURATION.palette.2]" equals="#FBD7A7" />
+    <Value id="palette-role-3" expression="[CONFIGURATION.palette.3]" equals="#46334E" />
+    <Reference id="local-hour-count" name="hourCount" equals="10" epsilon="0.00001" />
+    <Reference id="previous-hour" name="previousHour" equals="9" epsilon="0.00001" />
+    <Reference id="minute-base" name="minuteBase" equals="54" epsilon="0.00001" />
+    <Reference id="hour-minute-base" name="hourMinute" equals="304.5" epsilon="0.00001" />
+    <Visible id="active-group" select="//Group[@name='Active']" count="1" />
+    <Visible id="ambient-group" select="//Group[@name='Ambient']" count="0" />
+    <Reference id="morph-frame" name="frame" equals="48" epsilon="0.00001" />
+    <Reference id="hour-bearing" name="hourAngle" equals="304.6875" epsilon="0.00001" />
+    <Reference id="minute-bearing" name="minuteAngle" equals="56.25" epsilon="0.00001" />
+    <Reference id="seconds-bearing" name="secondAngle" equals="135.0" epsilon="0.00001" />
+    <Attribute id="active-hour-rotation" select="//Group[@name='Active']/Group[@name='HourAlignedFlower']" target="angle" equals="304.6875" epsilon="0.00001" />
+    <Attribute id="active-minute-rotation" select="//Group[@name='Active']/Group[@name='MinuteHand']" target="angle" equals="56.25" epsilon="0.00001" />
+    <Resources id="active-mask" select="//Group[@name='Active']/Group[@name='HourAlignedFlower']//Image" equals="bloom_h10" />
+    <Value id="spark-radius-bounds" expression="[REFERENCE.sparkRadius] &gt;= 20 &amp;&amp; [REFERENCE.sparkRadius] &lt;= 240" equals="true" />
+    <Value id="spark-scale-bounds" expression="[REFERENCE.sparkScale] &gt;= 0 &amp;&amp; [REFERENCE.sparkScale] &lt;= 1" equals="true" />
+  </Scenario>
+  <Scenario id="palette-ochre" mode="ACTIVE" time="10:09:22.500" date="2026-12-29" zone="UTC">
+    <Set name="CONFIGURATION.palette" type="string" value="ochre" />
+    <Value id="palette-role-0" expression="[CONFIGURATION.palette.0]" equals="#EAC372" />
+    <Value id="palette-role-1" expression="[CONFIGURATION.palette.1]" equals="#FFF1CE" />
+    <Value id="palette-role-2" expression="[CONFIGURATION.palette.2]" equals="#AEDCFD" />
+    <Value id="palette-role-3" expression="[CONFIGURATION.palette.3]" equals="#5C3B0A" />
+    <Reference id="local-hour-count" name="hourCount" equals="10" epsilon="0.00001" />
+    <Reference id="previous-hour" name="previousHour" equals="9" epsilon="0.00001" />
+    <Reference id="minute-base" name="minuteBase" equals="54" epsilon="0.00001" />
+    <Reference id="hour-minute-base" name="hourMinute" equals="304.5" epsilon="0.00001" />
+    <Visible id="active-group" select="//Group[@name='Active']" count="1" />
+    <Visible id="ambient-group" select="//Group[@name='Ambient']" count="0" />
+    <Reference id="morph-frame" name="frame" equals="48" epsilon="0.00001" />
+    <Reference id="hour-bearing" name="hourAngle" equals="304.6875" epsilon="0.00001" />
+    <Reference id="minute-bearing" name="minuteAngle" equals="56.25" epsilon="0.00001" />
+    <Reference id="seconds-bearing" name="secondAngle" equals="135.0" epsilon="0.00001" />
+    <Attribute id="active-hour-rotation" select="//Group[@name='Active']/Group[@name='HourAlignedFlower']" target="angle" equals="304.6875" epsilon="0.00001" />
+    <Attribute id="active-minute-rotation" select="//Group[@name='Active']/Group[@name='MinuteHand']" target="angle" equals="56.25" epsilon="0.00001" />
+    <Resources id="active-mask" select="//Group[@name='Active']/Group[@name='HourAlignedFlower']//Image" equals="bloom_h10" />
+    <Value id="spark-radius-bounds" expression="[REFERENCE.sparkRadius] &gt;= 20 &amp;&amp; [REFERENCE.sparkRadius] &lt;= 240" equals="true" />
+    <Value id="spark-scale-bounds" expression="[REFERENCE.sparkScale] &gt;= 0 &amp;&amp; [REFERENCE.sparkScale] &lt;= 1" equals="true" />
+  </Scenario>
+</WffContract>

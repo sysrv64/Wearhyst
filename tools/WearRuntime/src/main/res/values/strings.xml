@@ -1,0 +1,21 @@
+<resources>
+    <string name="runtime_countdown">Countdown</string>
+    <string name="runtime_instruction">Choose a local date and time, from one minute to 30 days away.</string>
+    <string name="runtime_save">Save</string>
+    <string name="runtime_preview">Countdown preview</string>
+    <string name="runtime_remaining_pattern">Time remaining: ^1</string>
+    <string name="runtime_range_error">Choose a time one minute to 30 days in the future.</string>
+    <string name="runtime_ambiguous">This local time is ambiguous or skipped. Choose another time.</string>
+    <string name="runtime_zone_changed">Time zone changed. Review your selection and save again.</string>
+    <string name="runtime_store_error">Could not save this countdown. Try again.</string>
+    <string name="live_journey">Phone journey</string>
+    <string name="live_deadline">Phone deadline</string>
+    <string name="live_route_label">ROUTE</string>
+    <string name="live_time_label">TIME</string>
+    <string name="live_eta_label">ETA</string>
+    <string name="live_event_label">EVENT</string>
+    <string name="live_route_desc">Reported navigation progress</string>
+    <string name="live_time_desc">Elapsed estimated journey time</string>
+    <string name="live_eta_desc">Estimated arrival countdown</string>
+    <string name="live_event_desc">Next timed calendar event</string>
+</resources>

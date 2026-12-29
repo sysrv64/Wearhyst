@@ -1,0 +1,20 @@
+FastWWF native linking adapter
+Copyright 2026 kerneldroid (sysrv64) and FastWWF contributors, Apache License 2.0.
+
+The optional native raw-resource compiler uses Google Portable Asset Compiler Kit (Pack).
+Upstream: https://github.com/google/pack
+Pinned source revision: 7b60931e4058d892344ac57e49fcb582fd349b76
+Upstream pack-api crate version: 0.1.0; no official published binary release was available.
+Original Pack source is Apache-2.0, Copyright 2024–2025 Google LLC.
+The upstream license is included in UPSTREAM-LICENSE.txt.
+
+pack-fastwwf.patch modifies the upstream Apache-2.0 implementation:
+- real nodpi resource type/config flags, rejecting mixed density classes;
+- simple two-letter localized string configs sharing default IDs;
+- full 32-bit chunk size arithmetic and correct Unicode string length encoding;
+- robust simple string text accumulation;
+- assets/** entries outside the resource table so license notices survive.
+The JNI bridge and Kotlin APK signer/verifier are FastWWF original code.
+
+Native dependency licenses are enumerated and their source license/notice files copied
+to generated Android library assets/fastwwf/licenses by collect-notices.py.

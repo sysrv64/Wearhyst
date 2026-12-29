@@ -1,0 +1,6 @@
+Copyright (c) 2026 kerneldroid (sysrv64) and contributors.
+Verity reference renderer (Apache-2.0) optionally decodes WebP through
+TwelveMonkeys ImageIO 3.15.3, copyright Harald Kuhr and contributors.
+BSD-3-Clause; original license text accompanies this source.
+Upstream: https://github.com/haraldk/TwelveMonkeys/tree/twelvemonkeys-3.15.3
+Host-only dependency; not included in Android phone/watch APKs.

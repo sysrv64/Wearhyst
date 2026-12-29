@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_data_title">Live watch data</string>
+    <string name="live_data_summary">Optional calendar and navigation sync</string>
+    <string name="live_data_privacy">Off by default. Sends only event times, estimated arrival and reported progress to your selected watch. No titles, locations or notification text are sent or stored. Google Play services may relay messages through Google\'s servers.</string>
+    <string name="live_data_target">Selected watch</string>
+    <string name="live_data_requires_push">Connect a watch with the updated Push companion first.</string>
+    <string name="live_data_disabled">Synchronization is off.</string>
+    <string name="live_data_synced">Last transmission acknowledged.</string>
+    <string name="live_data_waiting">Not acknowledged. Data on the watch expires automatically.</string>
+    <string name="live_data_ready">Waiting for synchronization.</string>
+    <string name="live_data_enable">Enable for this watch</string>
+    <string name="live_data_disable">Turn off</string>
+    <string name="live_data_sync">Sync now</string>
+    <string name="live_data_calendar">Next calendar event</string>
+    <string name="live_data_calendar_detail">Reads only the start and end of the next timed event in the coming 24 hours. All-day, cancelled, declined and hidden-calendar events are excluded.</string>
+    <string name="live_data_permission_revoked">Permission is unavailable; this source will not be shared.</string>
+    <string name="live_data_nav">Navigation</string>
+    <string name="live_data_nav_detail">Choose one navigator. Android grants broad notification access; Wearhyst reads only that navigator\'s ongoing navigation notification and structured progress, countdown or a recognizable Google Maps ETA summary. Not every app supplies these fields. Estimated time is not route distance.</string>
+    <string name="live_data_manage_access">Manage notification access</string>
+    <string name="live_data_grant_access">Grant notification access</string>
+    <string name="live_data_none">None</string>
+</resources>

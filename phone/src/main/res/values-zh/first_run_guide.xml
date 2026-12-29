@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="guide_label">欢迎使用 Wearhyst</string>
+    <string name="guide_step">第 %1$d 步，共 %2$d 步</string>
+    <string name="guide_continue">继续</string>
+    <string name="guide_finish">开始使用</string>
+    <string name="guide_save_failed">无法保存进度，请重试。</string>
+    <string name="guide_catalogue_title">打造专属表盘</string>
+    <string name="guide_catalogue_intro">浏览开源目录，选择表盘，并为您的手表构建。</string>
+    <string name="guide_catalogue_compat_title">兼容性构建</string>
+    <string name="guide_catalogue_compat_body">Wearhyst 会为已连接的手表选择受支持的表盘格式（WFF）版本。部分设计需要较新的版本，因此可能不支持旧手表。</string>
+    <string name="guide_catalogue_browse_title">无需连接即可浏览</string>
+    <string name="guide_catalogue_browse_body">浏览预览并按风格筛选。安装时下载并构建表盘安装包。</string>
+    <string name="guide_push_title">通过 Push 安装</string>
+    <string name="guide_push_intro">在支持的手表上，Push 通过系统管理的机制安装兼容表盘。</string>
+    <string name="guide_push_quota_title">安装槽位有限</string>
+    <string name="guide_push_quota_body">Wear OS 决定可用 Push 槽位数量，具体数量可能因设备和系统版本而异；Wearhyst 无法增加此上限。</string>
+    <string name="guide_push_manage_title">管理已安装表盘</string>
+    <string name="guide_push_manage_body">在 On Watch 页面查看已安装的表盘，并释放不再需要的槽位。常规更新可能复用现有安装。</string>
+    <string name="guide_connect_title">连接手表</string>
+    <string name="guide_connect_intro">将表盘发送到手表之前，请选择受支持的连接方式。</string>
+    <string name="guide_connect_push_title">手表配套应用</string>
+    <string name="guide_connect_push_body">使用 Push 时，请在支持的手表上安装 Wearhyst 配套应用并通过 Wearhyst 连接。保持两端应用更新，并等待手表重新连接。</string>
+    <string name="guide_connect_adb_title">无线 ADB</string>
+    <string name="guide_connect_adb_body">对于兼容手表，无线调试是另一种方式。先使用手表的配对码和配对端口，再使用单独的连接端口。请在可信网络中操作自己的手表，并在不需要时关闭调试。</string>
+    <string name="guide_install_title">个性化设置</string>
+    <string name="guide_install_intro">选择表盘，查看设置，发送构建包，然后在手表上选择已安装的表盘。</string>
+    <string name="guide_install_customize_title">样式与复杂功能</string>
+    <string name="guide_install_customize_body">可用配色和复杂功能取决于所选设计、格式版本以及手表上的数据提供方。您也可以使用系统表盘编辑器。</string>
+    <string name="guide_install_reinstall_title">更新或重新安装</string>
+    <string name="guide_install_reinstall_body">更新可能保留当前样式。全新重新安装会移除旧安装，并可能重置手表上的设置。替换表盘前，请查看确认提示。</string>
+    <string name="guide_data_title">动态表盘数据</string>
+    <string name="guide_data_intro">兼容表盘可以使用手机及手表配套应用提供的实时数据，无需重复手动输入时间。</string>
+    <string name="guide_data_sources_title">选择数据来源</string>
+    <string name="guide_data_sources_body">在 Wearhyst 设置中仅启用需要的来源。支持的导航或日程信息仅在可用且获授权时同步；第三方应用可能不会提供全部数据。</string>
+    <string name="guide_data_stale_title">手表离线时</string>
+    <string name="guide_data_stale_body">实时数据依赖有效来源和连接。无法获取最新数据时，兼容表盘会显示适当的备用状态，而不是虚构读数。</string>
+    <string name="guide_notifications_help">可选：允许 Wearhyst 显示安装状态和连接通知。这不会授权读取其他应用的通知。</string>
+    <string name="guide_notifications_enable">允许状态通知</string>
+</resources>

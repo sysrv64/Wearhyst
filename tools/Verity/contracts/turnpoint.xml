@@ -1,0 +1,123 @@
+<?xml version='1.0' encoding='utf-8'?>
+<WffContract version="1">
+  <Scenario id="live-ready-report" mode="ACTIVE" time="20:11:01">
+    <Visible id="current-clock" select="//DigitalClock/TimeText" count="1" />
+    <Attribute id="clock-format" select="//DigitalClock/TimeText" target="format" equals="hh:mm" />
+    <Attribute id="clock-hour-format" select="//DigitalClock/TimeText" target="hourFormat" equals="24" />
+    <Visible id="minute-dial" select="//Group[@name='Wall_ticks']" count="1" />
+    <Visible id="minute-index" select="//Line[Transform[@target='endX' and contains(@value,'129*sin(rad(-0))')]]" count="1" />
+  </Scenario>
+  <Scenario id="aod-ready-report" mode="AMBIENT" time="20:11:01">
+    <Visible id="current-clock" select="//DigitalClock/TimeText" count="1" />
+    <Attribute id="clock-format" select="//DigitalClock/TimeText" target="format" equals="hh:mm" />
+    <Attribute id="clock-hour-format" select="//DigitalClock/TimeText" target="hourFormat" equals="24" />
+    <Visible id="minute-dial" select="//Group[@name='Wall_ticks']" count="1" />
+    <Visible id="minute-index" select="//Line[Transform[@target='endX' and contains(@value,'129*sin(rad(-0))')]]" count="1" />
+  </Scenario>
+  <Scenario id="metadata-preview" mode="PREVIEW" time="metadata">
+    <Visible id="current-clock" select="//DigitalClock/TimeText" count="1" />
+    <Attribute id="clock-format" select="//DigitalClock/TimeText" target="format" equals="hh:mm" />
+    <Attribute id="clock-hour-format" select="//DigitalClock/TimeText" target="hourFormat" equals="24" />
+    <Visible id="minute-dial" select="//Group[@name='Wall_ticks']" count="1" />
+    <Visible id="minute-index" select="//Line[Transform[@target='endX' and contains(@value,'129*sin(rad(-0))')]]" count="1" />
+  </Scenario>
+  <Scenario id="route-active" mode="ACTIVE" time="09:49:00">
+    <Visible id="current-clock" select="//DigitalClock/TimeText" count="1" />
+    <Attribute id="clock-format" select="//DigitalClock/TimeText" target="format" equals="hh:mm" />
+    <Attribute id="clock-hour-format" select="//DigitalClock/TimeText" target="hourFormat" equals="24" />
+    <Visible id="minute-dial" select="//Group[@name='Wall_ticks']" count="1" />
+    <Visible id="minute-index" select="//Line[Transform[@target='endX' and contains(@value,'129*sin(rad(-0))')]]" count="1" />
+  </Scenario>
+  <Scenario id="route-aod" mode="AMBIENT" time="09:49:00">
+    <Visible id="current-clock" select="//DigitalClock/TimeText" count="1" />
+    <Attribute id="clock-format" select="//DigitalClock/TimeText" target="format" equals="hh:mm" />
+    <Attribute id="clock-hour-format" select="//DigitalClock/TimeText" target="hourFormat" equals="24" />
+    <Visible id="minute-dial" select="//Group[@name='Wall_ticks']" count="1" />
+    <Visible id="minute-index" select="//Line[Transform[@target='endX' and contains(@value,'129*sin(rad(-0))')]]" count="1" />
+  </Scenario>
+  <Scenario id="ready-midnight-wrap" mode="ACTIVE" time="12:00:00">
+    <Visible id="current-clock" select="//DigitalClock/TimeText" count="1" />
+    <Attribute id="clock-format" select="//DigitalClock/TimeText" target="format" equals="hh:mm" />
+    <Attribute id="clock-hour-format" select="//DigitalClock/TimeText" target="hourFormat" equals="24" />
+    <Visible id="minute-dial" select="//Group[@name='Wall_ticks']" count="1" />
+    <Visible id="minute-index" select="//Line[Transform[@target='endX' and contains(@value,'129*sin(rad(-0))')]]" count="1" />
+  </Scenario>
+  <Scenario id="live-ready-report-ivory" mode="ACTIVE" time="20:11:01">
+    <Set name="CONFIGURATION.palette" type="string" value="ivory" />
+    <Visible id="current-clock" select="//DigitalClock/TimeText" count="1" />
+    <Attribute id="clock-format" select="//DigitalClock/TimeText" target="format" equals="hh:mm" />
+    <Attribute id="clock-hour-format" select="//DigitalClock/TimeText" target="hourFormat" equals="24" />
+    <Visible id="minute-dial" select="//Group[@name='Wall_ticks']" count="1" />
+    <Visible id="minute-index" select="//Line[Transform[@target='endX' and contains(@value,'129*sin(rad(-0))')]]" count="1" />
+  </Scenario>
+  <Scenario id="route-active-ivory" mode="ACTIVE" time="09:49:00">
+    <Set name="CONFIGURATION.palette" type="string" value="ivory" />
+    <Visible id="current-clock" select="//DigitalClock/TimeText" count="1" />
+    <Attribute id="clock-format" select="//DigitalClock/TimeText" target="format" equals="hh:mm" />
+    <Attribute id="clock-hour-format" select="//DigitalClock/TimeText" target="hourFormat" equals="24" />
+    <Visible id="minute-dial" select="//Group[@name='Wall_ticks']" count="1" />
+    <Visible id="minute-index" select="//Line[Transform[@target='endX' and contains(@value,'129*sin(rad(-0))')]]" count="1" />
+  </Scenario>
+  <Scenario id="aod-ready-report-ivory" mode="AMBIENT" time="20:11:01">
+    <Set name="CONFIGURATION.palette" type="string" value="ivory" />
+    <Visible id="current-clock" select="//DigitalClock/TimeText" count="1" />
+    <Attribute id="clock-format" select="//DigitalClock/TimeText" target="format" equals="hh:mm" />
+    <Attribute id="clock-hour-format" select="//DigitalClock/TimeText" target="hourFormat" equals="24" />
+    <Visible id="minute-dial" select="//Group[@name='Wall_ticks']" count="1" />
+    <Visible id="minute-index" select="//Line[Transform[@target='endX' and contains(@value,'129*sin(rad(-0))')]]" count="1" />
+  </Scenario>
+  <Scenario id="route-aod-ivory" mode="AMBIENT" time="09:49:00">
+    <Set name="CONFIGURATION.palette" type="string" value="ivory" />
+    <Visible id="current-clock" select="//DigitalClock/TimeText" count="1" />
+    <Attribute id="clock-format" select="//DigitalClock/TimeText" target="format" equals="hh:mm" />
+    <Attribute id="clock-hour-format" select="//DigitalClock/TimeText" target="hourFormat" equals="24" />
+    <Visible id="minute-dial" select="//Group[@name='Wall_ticks']" count="1" />
+    <Visible id="minute-index" select="//Line[Transform[@target='endX' and contains(@value,'129*sin(rad(-0))')]]" count="1" />
+  </Scenario>
+  <Scenario id="live-ready-report-mono" mode="ACTIVE" time="20:11:01">
+    <Set name="CONFIGURATION.palette" type="string" value="mono" />
+    <Visible id="current-clock" select="//DigitalClock/TimeText" count="1" />
+    <Attribute id="clock-format" select="//DigitalClock/TimeText" target="format" equals="hh:mm" />
+    <Attribute id="clock-hour-format" select="//DigitalClock/TimeText" target="hourFormat" equals="24" />
+    <Visible id="minute-dial" select="//Group[@name='Wall_ticks']" count="1" />
+    <Visible id="minute-index" select="//Line[Transform[@target='endX' and contains(@value,'129*sin(rad(-0))')]]" count="1" />
+  </Scenario>
+  <Scenario id="route-active-mono" mode="ACTIVE" time="09:49:00">
+    <Set name="CONFIGURATION.palette" type="string" value="mono" />
+    <Visible id="current-clock" select="//DigitalClock/TimeText" count="1" />
+    <Attribute id="clock-format" select="//DigitalClock/TimeText" target="format" equals="hh:mm" />
+    <Attribute id="clock-hour-format" select="//DigitalClock/TimeText" target="hourFormat" equals="24" />
+    <Visible id="minute-dial" select="//Group[@name='Wall_ticks']" count="1" />
+    <Visible id="minute-index" select="//Line[Transform[@target='endX' and contains(@value,'129*sin(rad(-0))')]]" count="1" />
+  </Scenario>
+  <Scenario id="aod-ready-report-mono" mode="AMBIENT" time="20:11:01">
+    <Set name="CONFIGURATION.palette" type="string" value="mono" />
+    <Visible id="current-clock" select="//DigitalClock/TimeText" count="1" />
+    <Attribute id="clock-format" select="//DigitalClock/TimeText" target="format" equals="hh:mm" />
+    <Attribute id="clock-hour-format" select="//DigitalClock/TimeText" target="hourFormat" equals="24" />
+    <Visible id="minute-dial" select="//Group[@name='Wall_ticks']" count="1" />
+    <Visible id="minute-index" select="//Line[Transform[@target='endX' and contains(@value,'129*sin(rad(-0))')]]" count="1" />
+  </Scenario>
+  <Scenario id="route-aod-mono" mode="AMBIENT" time="09:49:00">
+    <Set name="CONFIGURATION.palette" type="string" value="mono" />
+    <Visible id="current-clock" select="//DigitalClock/TimeText" count="1" />
+    <Attribute id="clock-format" select="//DigitalClock/TimeText" target="format" equals="hh:mm" />
+    <Attribute id="clock-hour-format" select="//DigitalClock/TimeText" target="hourFormat" equals="24" />
+    <Visible id="minute-dial" select="//Group[@name='Wall_ticks']" count="1" />
+    <Visible id="minute-index" select="//Line[Transform[@target='endX' and contains(@value,'129*sin(rad(-0))')]]" count="1" />
+  </Scenario>
+  <Scenario id="arrived-home-active" mode="ACTIVE" time="10:15:00">
+    <Visible id="current-clock" select="//DigitalClock/TimeText" count="1" />
+    <Attribute id="clock-format" select="//DigitalClock/TimeText" target="format" equals="hh:mm" />
+    <Attribute id="clock-hour-format" select="//DigitalClock/TimeText" target="hourFormat" equals="24" />
+    <Visible id="minute-dial" select="//Group[@name='Wall_ticks']" count="1" />
+    <Visible id="minute-index" select="//Line[Transform[@target='endX' and contains(@value,'129*sin(rad(-0))')]]" count="1" />
+  </Scenario>
+  <Scenario id="arrived-home-ambient" mode="AMBIENT" time="10:15:00">
+    <Visible id="current-clock" select="//DigitalClock/TimeText" count="1" />
+    <Attribute id="clock-format" select="//DigitalClock/TimeText" target="format" equals="hh:mm" />
+    <Attribute id="clock-hour-format" select="//DigitalClock/TimeText" target="hourFormat" equals="24" />
+    <Visible id="minute-dial" select="//Group[@name='Wall_ticks']" count="1" />
+    <Visible id="minute-index" select="//Line[Transform[@target='endX' and contains(@value,'129*sin(rad(-0))')]]" count="1" />
+  </Scenario>
+</WffContract>
