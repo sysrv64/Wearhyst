@@ -32,7 +32,7 @@ else
 fi
 if [[ "${1:-}" == "--self-test" ]]; then
   shift
-  for test in WffExpressionTest SceneVerifierTest PackageVerifierTest VisualVerifierTest ContractVerifierTest ToolTrustTest RegressionFixtureTest SceneRendererTest RenderDrawTest RenderTextTest RenderCliTest TuckProofVerifierTest; do
+  for test in WffExpressionTest SceneVerifierTest PackageVerifierTest VisualVerifierTest ContractVerifierTest ToolTrustTest RegressionFixtureTest SceneRendererTest RenderDrawTest RenderTextTest RenderCliTest TuckProofVerifierTest FlavorSupportTest; do
     java -Djava.awt.headless=true -Xmx2g -cp "$cp" "studio.sysrv.verity.$test"
   done
   if [[ $# == 1 ]]; then

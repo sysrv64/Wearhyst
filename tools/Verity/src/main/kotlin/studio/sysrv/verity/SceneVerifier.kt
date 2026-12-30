@@ -192,6 +192,8 @@ object SceneVerifier {
             "HourHand",
             "MinuteHand",
             "SecondHand",
+            "Sweep",
+            "Tick",
             "TimeText",
             "TextCircular",
             "Shadow",
@@ -219,6 +221,8 @@ object SceneVerifier {
             "Variant",
             "Reference",
             "Animation",
+            "Sweep",
+            "Tick",
             "Parameter",
         )
     private val percent = Regex("%(?:[0-9]+\\$)?[-#+ 0,(<]*[0-9]*(?:\\.[0-9]+)?[a-zA-Z%]")
@@ -339,40 +343,37 @@ object SceneVerifier {
         fun elements(e: Element): List<Element> =
             (0 until e.childNodes.length).mapNotNull { e.childNodes.item(it) as? Element }
         val configs =
-            elements(root)
-                .filter { it.tagName == "UserConfigurations" }
-                .flatMap(::elements)
-                .map { c ->
-                    val id = c.getAttribute("id")
-                    val opts = elements(c)
-                    val def = c.getAttribute("defaultValue")
-                    val ids =
-                        opts
-                            .map { it.getAttribute("id") }
-                            .ifEmpty {
-                                listOf("TRUE", "FALSE").takeIf {
-                                    c.tagName == "BooleanConfiguration"
-                                } ?: listOf(def)
-                            }
-                    if (id.isEmpty() || def !in ids || ids.distinct().size != ids.size)
-                        add(
-                            Severity.ERROR,
-                            "SCENE_CONFIG",
-                            "/WatchFace/UserConfigurations/$id",
-                            "Invalid configuration id, option or default",
-                        )
-                    Config(
-                        id,
-                        def,
-                        ids,
-                        opts
-                            .filter { it.hasAttribute("colors") }
-                            .associate {
-                                it.getAttribute("id") to
-                                    it.getAttribute("colors").trim().split(Regex("\\s+"))
-                            },
+            FlavorSupport.definitions(root).map { c ->
+                val id = c.getAttribute("id")
+                val opts = elements(c)
+                val def = c.getAttribute("defaultValue")
+                val ids =
+                    opts
+                        .map { it.getAttribute("id") }
+                        .ifEmpty {
+                            listOf("TRUE", "FALSE").takeIf {
+                                c.tagName == "BooleanConfiguration"
+                            } ?: listOf(def)
+                        }
+                if (id.isEmpty() || def !in ids || ids.distinct().size != ids.size)
+                    add(
+                        Severity.ERROR,
+                        "SCENE_CONFIG",
+                        "/WatchFace/UserConfigurations/$id",
+                        "Invalid configuration id, option or default",
                     )
-                }
+                Config(
+                    id,
+                    def,
+                    ids,
+                    opts
+                        .filter { it.hasAttribute("colors") }
+                        .associate {
+                            it.getAttribute("id") to
+                                it.getAttribute("colors").trim().split(Regex("\\s+"))
+                        },
+                )
+            }
         if (configs.size > 128 || configs.sumOf { it.options.size } > 512) {
             add(
                 Severity.BLOCKED,
@@ -390,7 +391,20 @@ object SceneVerifier {
                 "/WatchFace/UserConfigurations",
                 "Duplicate configuration identifier",
             )
-        val def = configs.associate { it.id to it.default }
+        val namedPresets =
+            try {
+                FlavorSupport.read(root)
+            } catch (e: IllegalArgumentException) {
+                add(
+                    Severity.ERROR,
+                    "SCENE_FLAVORS",
+                    "/WatchFace/UserConfigurations/Flavors",
+                    e.message.orEmpty(),
+                )
+                return findings.values.toList()
+            }
+        val baseDefaults = configs.associate { it.id to it.default }
+        val def = baseDefaults + namedPresets?.default?.options.orEmpty()
         val preview =
             elements(root)
                 .firstOrNull {
@@ -535,6 +549,40 @@ object SceneVerifier {
                     n.id,
                     "Scene tag ${n.tag} has no scene-state model",
                 )
+            if (n.tag == "SecondHand" && n.children.count { it.tag in setOf("Sweep", "Tick") } > 1)
+                add(
+                    Severity.ERROR,
+                    "SCENE_HAND_TIMING",
+                    n.id,
+                    "SecondHand accepts at most one Sweep or Tick",
+                )
+            if (n.tag in setOf("Sweep", "Tick")) {
+                val validParameters =
+                    if (n.tag == "Sweep") {
+                        n.attrs["frequency"] in setOf("2", "5", "10", "15", "SYNC_TO_DEVICE")
+                    } else {
+                        listOf("duration", "strength").all { key ->
+                            n.attrs[key]?.toDoubleOrNull()?.let {
+                                it.isFinite() && it > 0 && it <= 1
+                            } == true
+                        }
+                    }
+                if (parent != "SecondHand" || !validParameters || n.children.isNotEmpty()) {
+                    add(
+                        Severity.ERROR,
+                        "SCENE_HAND_TIMING",
+                        n.id,
+                        "Invalid ${n.tag} placement or parameters",
+                    )
+                } else {
+                    add(
+                        Severity.BLOCKED,
+                        "SCENE_NATIVE_HAND_TIMING",
+                        n.id,
+                        "Native Sweep/Tick pacing requires device evidence",
+                    )
+                }
+            }
             if (n.tag == "Localization" && n.attrs["timeZone"]?.isNotBlank() == true)
                 add(
                     Severity.BLOCKED,
@@ -744,9 +792,19 @@ object SceneVerifier {
                 "subsecond",
             )
         }
+        // Named presets may include combinations not reached by single-option sampling.
+        for (preset in namedPresets?.all.orEmpty()) for (mode in
+            listOf("ACTIVE", "AMBIENT")) sample(
+            mode,
+            preview,
+            0,
+            1,
+            baseDefaults + preset.options,
+            "flavor:${preset.id}",
+        )
         // Prioritize editor and provider coverage over dense clock samples. A small
         // audit budget must never silently skip every non-default palette or provider.
-        for (c in configs) for (opt in c.options) if (opt != c.default)
+        for (c in configs) for (opt in c.options) if (opt != def[c.id])
             for (mode in listOf("ACTIVE", "AMBIENT")) sample(
                 mode,
                 preview,
@@ -785,12 +843,12 @@ object SceneVerifier {
             it.colors.isNotEmpty() ||
                 it.id in setOf("palette", "phosphor", "field_color", "paper", "pigment")
         }
-        for (palette in paletteOptions) for (opt in palette.options) if (opt != palette.default) {
+        for (palette in paletteOptions) for (opt in palette.options) if (opt != def[palette.id]) {
             val pCfg = def + (palette.id to opt)
             for (mode in listOf("ACTIVE", "AMBIENT")) {
                 for (profile in 0..15) sample(mode, preview, 0, profile, pCfg, "palette+weather")
                 for (c in configs) if (c.id != palette.id)
-                    for (v in c.options) if (v != c.default)
+                    for (v in c.options) if (v != def[c.id])
                         sample(mode, preview, 0, 1, pCfg + (c.id to v), "palette+option")
             }
         }
@@ -841,6 +899,19 @@ object SceneVerifier {
                 "/WatchFace/UserConfigurations",
                 "${observedOptions.size}/${modeOptions.size} mode/option pairs; missing ${missedOptions.take(12).joinToString{(m,id,o)->"$m:$id=$o"}}",
             )
+        for (preset in namedPresets?.all.orEmpty()) {
+            val cfg = baseDefaults + preset.options
+            for (mode in listOf("ACTIVE", "AMBIENT")) if (
+                used.none { it.mode == mode && it.cfg == cfg }
+            ) {
+                add(
+                    Severity.BLOCKED,
+                    "SCENE_FLAVOR_COVERAGE",
+                    "/WatchFace/UserConfigurations/Flavors",
+                    "Flavor ${preset.id} combination not sampled in $mode",
+                )
+            }
+        }
         val sampledModes = used.map { it.mode }.toSet()
         if (!sampledModes.containsAll(setOf("ACTIVE", "AMBIENT", "PREVIEW")))
             add(

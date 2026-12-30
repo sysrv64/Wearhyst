@@ -454,10 +454,7 @@ object ContractVerifier {
         }
 
         private val configs =
-            face
-                .children()
-                .filter { it.tagName == "UserConfigurations" }
-                .flatMap { it.children() }
+            FlavorSupport.definitions(face)
                 .filter { it.hasAttribute("id") }
                 .associateBy { it.required("id") }
 
@@ -518,8 +515,10 @@ object ContractVerifier {
                         Value.Num(offsets.single().totalSeconds / 60.0)
                 }
             val derived = values.toMap()
+            val flavor = FlavorSupport.read(face)?.default
             for ((id, cfg) in configs) if (cfg.hasAttribute("defaultValue"))
-                values["CONFIGURATION.$id"] = Value.Str(cfg.attr("defaultValue"))
+                values["CONFIGURATION.$id"] =
+                    Value.Str(flavor?.options?.get(id) ?: cfg.attr("defaultValue"))
             val assigned = mutableSetOf<String>()
             for (set in scenario.children().filter { it.tagName == "Set" }) {
                 val key = set.required("name")

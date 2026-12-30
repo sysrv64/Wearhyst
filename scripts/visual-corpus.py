@@ -130,29 +130,45 @@ def safe_extract(z, ident, face, out, target, compiler=None):
 def plan_cases(ident, xml, target, viewport):
     defaults={}
     options={}
-    for conf in xml.findall("./UserConfigurations/*"):
+    definitions=[conf for conf in xml.findall("./UserConfigurations/*") if conf.tag!="Flavors"]
+    for conf in definitions:
         key=conf.attrib["id"]; default=conf.attrib["defaultValue"]
         audit.require(re.fullmatch(r"[A-Za-z0-9_.-]{1,80}",key) and key not in defaults,"Unsafe config ID")
         defaults[key]=default
-        options[key]=[x.get("id") for x in conf if x.get("id") is not None]
+        options[key]=["TRUE","FALSE"] if conf.tag=="BooleanConfiguration" else [
+            x.get("id") for x in conf if x.get("id") is not None]
+    slots=audit.scene_slots(xml)
+    flavors,policies=audit.parse_flavors(xml,{c.attrib["id"]:c for c in definitions},slots)
+    by_preset={f["id"]:f["configurations"] for f in flavors["options"]} if flavors else {}
+    default_flavor=flavors["default"] if flavors else None
+    default_choices=defaults|by_preset.get(default_flavor,{})
     preview=next((m.get("value") for m in xml.findall("Metadata") if m.get("key")=="PREVIEW_TIME"),None)
     sources=set(re.findall(r"\[([A-Z][A-Z0-9_.]+)\]",audit.ET.tostring(xml,encoding="unicode")))
     slot_defaults={}
-    for slot in xml.iter("ComplicationSlot"):
+    for slot in slots:
         ident_slot=slot.get("slotId","")
         audit.require(re.fullmatch(r"[A-Za-z0-9_.-]{1,60}",ident_slot),"Unsafe complication slot ID")
         default=slot.find("DefaultProviderPolicy")
-        if default is not None and default.get("defaultSystemProviderType")=="EMPTY":
-            slot_defaults["data.slot."+ident_slot+".type"]="s:EMPTY"
+        if default is not None:
+            slot_defaults[ident_slot]=default.attrib
     cases={}
-    def add(label,time,mode="ACTIVE",surface="LIVE",date="2026-12-28",override=None,unavailable=False):
+    def add(label,time,mode="ACTIVE",surface="LIVE",date="2026-12-28",override=None,unavailable=False,flavor=None):
         instant=dt.datetime.combine(dt.date.fromisoformat(date),dt.time.fromisoformat(time),dt.timezone.utc).isoformat().replace("+00:00","Z")
         fields={"face":ident,"instant":instant,"zone":"UTC","mode":mode,"surface":surface,
                 "target_wff":str(target),"viewport":f"{viewport}x{viewport}"}
-        fields.update({"cfg."+key:value for key,value in (defaults|(override or {})).items()})
+        flavor=flavor or default_flavor
+        if flavor is not None:
+            fields["flavor"]=flavor
+        fields.update({"cfg."+key:value for key,value in (defaults|by_preset.get(flavor,{})|(override or {})).items()})
         values=DATA|(UNAVAILABLE if unavailable else {})
         fields.update({"data."+key:value for key,value in values.items() if key in sources or key=="IS_24_HOUR_MODE"})
-        fields.update(slot_defaults)
+        effective_policies=slot_defaults|policies.get(flavor,{})
+        # Only explicit EMPTY policies are fully modelled. Non-empty providers need real inputs.
+        for slot_id,policy in effective_policies.items():
+            if policy.get("defaultSystemProviderType")=="EMPTY" and not (
+                policy.get("primaryProvider") or policy.get("secondaryProvider")
+            ):
+                fields["data.slot."+slot_id+".type"]="s:EMPTY"
         audit.require(all(isinstance(v,str) and "\n" not in v and "\r" not in v for v in fields.values()),"Unsafe fixture value")
         audit.require(label not in cases,"Duplicate case")
         cases[label]=fields
@@ -168,10 +184,15 @@ def plan_cases(ident, xml, target, viewport):
     for key, choices in options.items():
         # One alternate per palette-like native configuration, not a claim of full combinations.
         if key not in ("palette","phosphor","field_color","paper","pigment"):continue
-        alternate=next((x for x in choices if x!=defaults[key]),None)
+        alternate=next((x for x in choices if x!=default_choices[key]),None)
         if alternate is not None:
             add("alternate-"+key,"16:33:00",override={key:alternate})
             add("alternate-"+key+"-aod","16:33:00","AOD",override={key:alternate})
+    for i,preset in enumerate(by_preset):
+        if preset==default_flavor:
+            continue
+        add(f"flavor-{i:02d}","16:33:00",flavor=preset)
+        add(f"flavor-{i:02d}-aod","16:33:00","AOD",flavor=preset)
     if ident=="turnpoint":
         add("ready-watch-report","20:11:01")
         add("ready-watch-report-aod","20:11:01","AOD")

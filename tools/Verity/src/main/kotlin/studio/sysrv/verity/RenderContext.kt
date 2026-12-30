@@ -26,6 +26,7 @@ data class RenderFixture(
     val width: Int = 480,
     val height: Int = 480,
     val surface: String = "LIVE",
+    val flavor: String? = null,
 )
 
 data class RenderEvent(
@@ -57,6 +58,7 @@ internal constructor(
     private val issues: MutableMap<String, Finding>,
 ) {
     private val config = linkedMapOf<String, Pair<String, Map<String, List<String>>>>()
+    private val flavor: FlavorSupport.Preset?
     private val overrides = java.util.IdentityHashMap<Element, MutableMap<String, Value>>()
     private val refs = mutableMapOf<String, Value>()
     private val compiled = mutableMapOf<String, CompiledExpression>()
@@ -148,16 +150,27 @@ internal constructor(
             throw RenderInvalid(
                 "Fixture data cannot override instant/zone or authored configuration/reference sources"
             )
-        for (c in
-            children(root).filter { it.tagName == "UserConfigurations" }.flatMap(::children)) {
+        val presets = FlavorSupport.read(root)
+        flavor =
+            if (fixture.flavor == null) presets?.default
+            else
+                presets?.all?.singleOrNull { it.id == fixture.flavor }
+                    ?: throw RenderInvalid("Unknown flavor ${fixture.flavor}")
+        for (c in FlavorSupport.definitions(root)) {
             val id = c.getAttribute("id")
-            val chosen = fixture.config[id] ?: c.getAttribute("defaultValue")
+            val chosen =
+                fixture.config[id] ?: flavor?.options?.get(id) ?: c.getAttribute("defaultValue")
             val opts =
                 children(c).associate {
                     it.getAttribute("id") to
                         it.getAttribute("colors").split(Regex("\\s+")).filter(String::isNotBlank)
                 }
-            if (id.isBlank() || id in config || (opts.isNotEmpty() && chosen !in opts))
+            if (
+                id.isBlank() ||
+                    id in config ||
+                    (opts.isNotEmpty() && chosen !in opts) ||
+                    (c.tagName == "BooleanConfiguration" && chosen !in setOf("TRUE", "FALSE"))
+            )
                 throw RenderInvalid("Invalid or unknown configuration $id=$chosen")
             config[id] = chosen to opts
         }
@@ -175,6 +188,8 @@ internal constructor(
                 "Fixture specifies unknown configuration: ${fixture.config.keys-config.keys}"
             )
     }
+
+    internal fun flavorPolicy(slotId: String): Element? = flavor?.policies?.get(slotId)
 
     fun children(e: Element): List<Element> =
         (0 until e.childNodes.length).mapNotNull { e.childNodes.item(it) as? Element }

@@ -7,7 +7,7 @@ dependencies {
 }
 application { mainClass.set("studio.sysrv.verity.MainKt") }
 
-val hostTestNames = listOf("WffExpressionTest","SceneVerifierTest","PackageVerifierTest","VisualVerifierTest","ContractVerifierTest","ToolTrustTest","RegressionFixtureTest","SceneRendererTest","RenderDrawTest","RenderTextTest","RenderCliTest","TuckProofVerifierTest")
+val hostTestNames = listOf("WffExpressionTest","SceneVerifierTest","PackageVerifierTest","VisualVerifierTest","ContractVerifierTest","ToolTrustTest","RegressionFixtureTest","SceneRendererTest","RenderDrawTest","RenderTextTest","RenderCliTest","TuckProofVerifierTest","FlavorSupportTest")
 val hostTests = hostTestNames.map { testName ->
     tasks.register<JavaExec>("run" + testName) {
         dependsOn(tasks.testClasses)

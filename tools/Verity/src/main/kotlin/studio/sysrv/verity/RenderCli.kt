@@ -42,6 +42,7 @@ object RenderCli {
             val value = line.substring(p + 1)
             require(
                 key in caseKeys ||
+                    key == "flavor" ||
                     (key.startsWith("cfg.") || key.startsWith("data.")) && keyPattern.matches(key)
             ) {
                 "Unknown case key $key"
@@ -66,6 +67,8 @@ object RenderCli {
         val xml: ByteArray,
         val digest: String,
         val defaults: Map<String, String>,
+        val defaultFlavor: String?,
+        val flavorOptions: Map<String, Map<String, String>>,
         val declaredWff: Int,
     )
 
@@ -164,13 +167,11 @@ object RenderCli {
                 .getAttributeNS(ns, "value")
                 .toInt()
                 .also { require(it in 2..5) }
-        fun children(e: Element) =
-            (0 until e.childNodes.length).mapNotNull { e.childNodes.item(it) as? Element }
+        // Validate preset declarations when binding this source. The renderer will
+        // select the authored default or an explicit fixture flavor before overrides.
+        val flavors = FlavorSupport.read(rootElement)
         val defaults = linkedMapOf<String, String>()
-        for (c in
-            children(rootElement)
-                .filter { it.tagName == "UserConfigurations" }
-                .flatMap(::children)) {
+        for (c in FlavorSupport.definitions(rootElement)) {
             val key = c.getAttribute("id")
             val value = c.getAttribute("defaultValue")
             require(
@@ -189,6 +190,8 @@ object RenderCli {
             xml,
             d.digest().joinToString("") { "%02x".format(it.toInt() and 255) },
             defaults,
+            flavors?.default?.id,
+            flavors?.all.orEmpty().associate { it.id to it.options },
             declared,
         )
     }
@@ -253,8 +256,14 @@ object RenderCli {
         require(size == viewport.groupValues[2].toInt() && size in 32..1024) {
             "Expected square viewport 32..1024"
         }
+        val flavor = p["flavor"] ?: source.defaultFlavor
+        val flavorOptions =
+            if (flavor == null) emptyMap()
+            else source.flavorOptions[flavor] ?: fail("Unknown flavor $flavor")
         val config =
-            source.defaults + p.filterKeys { it.startsWith("cfg.") }.mapKeys { it.key.substring(4) }
+            source.defaults +
+                flavorOptions +
+                p.filterKeys { it.startsWith("cfg.") }.mapKeys { it.key.substring(4) }
         require(config.keys == source.defaults.keys) { "Unknown configuration ID" }
         val rawData = p.filterKeys { it.startsWith("data.") }.mapKeys { it.key.substring(5) }
         val data = rawData.mapValues { value(it.value) }
@@ -268,6 +277,7 @@ object RenderCli {
                 width = size,
                 height = size,
                 surface = surface,
+                flavor = flavor,
             )
         val result = SceneRenderer.render(source.xml, source.root.resolve("res"), fixture)
         val findings = result.findings.toMutableList()
@@ -338,6 +348,7 @@ object RenderCli {
                 "build" to source.digest,
                 "param.inputs" to "explicit-case-v1",
             )
+        if (flavor != null) fields["param.flavor"] = flavor
         config.toSortedMap().forEach { (k, v) -> fields["param.cfg.$k"] = v }
         rawData.toSortedMap().forEach { (k, v) -> fields["param.data.$k"] = v }
         require(

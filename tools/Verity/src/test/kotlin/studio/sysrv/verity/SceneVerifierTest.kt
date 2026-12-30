@@ -110,5 +110,46 @@ object SceneVerifierTest {
         check(valid == run(draw)) // deterministic stable findings and witness order
         val brokenScope = run(draw.replace("endX=\"200\"", "endX=\"[REFERENCE.nonexistent]\""))
         check(has(brokenScope, "SCENE_REFERENCE_MISSING"))
+        fun hand(timing: String) =
+            """
+<AnalogClock x="0" y="0" width="480" height="480">
+<SecondHand x="236" y="0" width="8" height="240" resource="hand">
+$timing
+</SecondHand>
+</AnalogClock>"""
+                .trimIndent()
+        for (timing in
+            listOf(
+                """<Sweep frequency="15"/>""",
+                """<Sweep frequency="SYNC_TO_DEVICE"/>""",
+                """<Tick duration="0.2" strength="0.5"/>""",
+            )) {
+            val native = run(hand(timing))
+            check(native.none { it.severity == Severity.ERROR }) { native }
+            check(
+                native.any {
+                    it.severity == Severity.BLOCKED && it.code == "SCENE_NATIVE_HAND_TIMING"
+                }
+            )
+            check(!has(native, "SCENE_TAG_UNMODELLED"))
+        }
+        for (timing in
+            listOf(
+                """<Sweep frequency="60"/>""",
+                """<Tick duration="0" strength="0.5"/>""",
+                """<Tick duration="0.2" strength="2"/>""",
+                """<Sweep frequency="15"/><Tick duration="0.2" strength="0.5"/>""",
+            )) {
+            check(
+                run(hand(timing)).any {
+                    it.severity == Severity.ERROR && it.code == "SCENE_HAND_TIMING"
+                }
+            )
+        }
+        check(
+            run(draw + """<Sweep frequency="15"/>""").any {
+                it.severity == Severity.ERROR && it.code == "SCENE_HAND_TIMING"
+            }
+        )
     }
 }

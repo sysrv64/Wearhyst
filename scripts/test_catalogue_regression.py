@@ -77,6 +77,31 @@ class EditorTest(unittest.TestCase):
         rows={"settings":[copy.deepcopy(self.setting)],"complication_slots":[copy.deepcopy(self.slot)]}
         return M.verify_editor(self.root if root is None else root,{"editor":rows},copy.deepcopy(rows),{"slots":copy.deepcopy(rows["complication_slots"])})
     def test_editor_agrees(self):self.assertEqual((1,2,1),self.verify())
+    def test_native_flavors_are_presets_not_duplicate_slots(self):
+        f=ET.fromstring("""<Flavors defaultValue="blue"><Flavor id="blue" displayName="Blue">
+            <Configuration id="palette" optionId="b"/>
+            <ComplicationSlot slotId="1"><DefaultProviderPolicy defaultSystemProvider="DATE" defaultSystemProviderType="SHORT_TEXT"/></ComplicationSlot>
+            </Flavor><Flavor id="dark" displayName="Dark"><Configuration id="palette" optionId="a"/></Flavor></Flavors>""")
+        self.root.find("UserConfigurations").append(f)
+        flavors={"default":"blue","options":[
+            {"id":"blue","label":"Blue","configurations":{"palette":"b"}},
+            {"id":"dark","label":"Dark","configurations":{"palette":"a"}}]}
+        rows={"settings":[self.setting],"complication_slots":[self.slot],"flavors":flavors}
+        def run(root=self.root, metadata=rows, editor=copy.deepcopy(rows)):
+            return M.verify_editor(root,{"editor":metadata},editor,{"slots":[self.slot]})
+        self.assertEqual((1,2,1),run())
+        for mutation in (
+            lambda root:root.find("./UserConfigurations/Flavors").set("defaultValue","missing"),
+            lambda root:root.find("./UserConfigurations/Flavors/Flavor/Configuration").set("optionId","missing"),
+            lambda root:root.find("./UserConfigurations/Flavors/Flavor/ComplicationSlot").set("slotId","42"),
+            lambda root:root.find("./UserConfigurations/Flavors/Flavor/ComplicationSlot/DefaultProviderPolicy").set("defaultSystemProviderType","LONG_TEXT"),
+        ):
+            bad=copy.deepcopy(self.root);mutation(bad)
+            with self.assertRaises(ValueError):run(root=bad)
+        stale=copy.deepcopy(rows);stale["flavors"]["options"][0]["label"]="Old label"
+        with self.assertRaisesRegex(ValueError,"Flavor metadata"):
+            run(editor=stale)
+
     def test_stale_palette_color(self):
         self.setting["options"][0]["colors"]="#000000 #000000"
         with self.assertRaisesRegex(ValueError,"palette mismatch"):self.verify()

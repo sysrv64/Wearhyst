@@ -59,3 +59,10 @@ val liveProviderTest = tasks.register<JavaExec>("liveProviderTest") {
     mainClass.set("studio.sysrv.awa.LiveProviderTestMainKt")
 }
 tasks.check { dependsOn(liveProviderTest) }
+
+val flavorCustomizationTest = tasks.register<JavaExec>("flavorCustomizationTest") {
+    dependsOn(tasks.testClasses)
+    classpath = sourceSets.test.get().runtimeClasspath
+    mainClass.set("studio.sysrv.awa.FlavorCustomizationTestMainKt")
+}
+tasks.check { dependsOn(flavorCustomizationTest) }

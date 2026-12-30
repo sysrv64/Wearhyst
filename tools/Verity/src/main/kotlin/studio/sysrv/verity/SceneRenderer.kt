@@ -574,12 +574,24 @@ object SceneRenderer {
 
         private fun complication(e: Element, g: Graphics2D, d: Int) {
             val slot = c.attr(e, "slotId")
-            val type =
-                (c.fixture.data["slot.$slot.type"] as? Value.Str)?.value
-                    ?: c.children(e)
-                        .firstOrNull { it.tagName == "DefaultProviderPolicy" }
-                        ?.getAttribute("defaultSystemProviderType")
-                        .orEmpty()
+            val policy =
+                c.flavorPolicy(slot)
+                    ?: c.children(e).firstOrNull { it.tagName == "DefaultProviderPolicy" }
+            val explicitType = (c.fixture.data["slot.$slot.type"] as? Value.Str)?.value
+            if (
+                explicitType == null &&
+                    policy != null &&
+                    listOf("primaryProvider", "secondaryProvider").any {
+                        policy.getAttribute(it).isNotBlank()
+                    }
+            ) {
+                c.issue(
+                    e,
+                    "RENDER_COMPLICATION_PROVIDER",
+                    "Actual primary/secondary provider selection not supplied",
+                )
+            }
+            val type = explicitType ?: policy?.getAttribute("defaultSystemProviderType").orEmpty()
             if (type.isBlank()) {
                 c.issue(
                     e,

@@ -45,6 +45,24 @@ class CorpusTest(unittest.TestCase):
         rows=M.plan_cases("loupe",M.audit.parse_xml(with_slot),4,480)
         self.assertTrue(all(row["data.slot.1.type"]=="s:EMPTY" for row in rows.values()))
 
+    def test_native_flavor_defaults_and_alternates_are_bound(self):
+        flavored=XML.replace(b"</UserConfigurations>",b"""<Flavors defaultValue="b">
+            <Flavor id="b" displayName="B"><Configuration id="palette" optionId="mono"/>
+              <ComplicationSlot slotId="1"><DefaultProviderPolicy defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY"/></ComplicationSlot>
+            </Flavor><Flavor id="a" displayName="A"><Configuration id="palette" optionId="cream"/>
+              <ComplicationSlot slotId="1"><DefaultProviderPolicy defaultSystemProvider="DATE" defaultSystemProviderType="SHORT_TEXT"/></ComplicationSlot>
+            </Flavor></Flavors></UserConfigurations>""").replace(b"</Scene>",b'<ComplicationSlot slotId="1" supportedTypes="SHORT_TEXT"><DefaultProviderPolicy defaultSystemProvider="DATE" defaultSystemProviderType="SHORT_TEXT"/></ComplicationSlot></Scene>')
+        rows=M.plan_cases("example",M.audit.parse_xml(flavored),2,480)
+        self.assertEqual(rows["same-time-live"]["flavor"],"b")
+        self.assertEqual(rows["same-time-live"]["cfg.palette"],"mono")
+        self.assertEqual(rows["same-time-live"]["data.slot.1.type"],"s:EMPTY")
+        self.assertEqual(rows["alternate-palette"]["cfg.palette"],"cream")
+        self.assertEqual(rows["flavor-01"]["flavor"],"a")
+        self.assertNotIn("data.slot.1.type",rows["flavor-01"])
+        self.assertEqual(rows["flavor-01-aod"]["mode"],"AOD")
+        with self.assertRaises(ValueError):
+            M.plan_cases("example",M.audit.parse_xml(flavored.replace(b'optionId="mono"',b'optionId="missing"')),2,480)
+
     def test_duplicate_config_and_malicious_xml_rejected(self):
         bad=XML.replace(b'id="palette"',b'id="../palette"')
         with self.assertRaises(ValueError):M.plan_cases("loupe",M.audit.parse_xml(bad),4,480)

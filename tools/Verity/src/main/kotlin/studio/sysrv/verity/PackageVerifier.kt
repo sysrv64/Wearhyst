@@ -752,7 +752,11 @@ object PackageVerifier {
                         )
                     val configs = mutableMapOf<String, Element>()
                     val cfg =
-                        all(face)
+                        face
+                            .children()
+                            .filter { it.tagName == "UserConfigurations" }
+                            .asSequence()
+                            .flatMap { all(it) }
                             .filter {
                                 it.tagName in
                                     setOf(
@@ -795,19 +799,24 @@ object PackageVerifier {
                             error("CONFIG_DEFAULT", faceName, "Invalid boolean default", id)
                     }
                     val slots = mutableSetOf<String>()
+                    for (e in FlavorSupport.sceneSlots(face)) {
+                        val id = e.attr("slotId")
+                        if (id.toIntOrNull() == null || !slots.add(id))
+                            error(
+                                "COMPLICATION_ID",
+                                faceName,
+                                "Malformed or duplicate scene complication slot ID",
+                                id,
+                            )
+                    }
+                    try {
+                        FlavorSupport.read(face)
+                    } catch (e: IllegalArgumentException) {
+                        error("FLAVOR_REFERENCE", faceName, e.message.orEmpty())
+                    }
                     var ambient = false
                     for (e in all(face)) {
                         if (e.tagName == "Variant" && e.attr("mode") == "AMBIENT") ambient = true
-                        if (e.tagName == "ComplicationSlot") {
-                            val id = e.attr("slotId")
-                            if (id.toIntOrNull() == null || !slots.add(id))
-                                error(
-                                    "COMPLICATION_ID",
-                                    faceName,
-                                    "Malformed or duplicate complication slot ID",
-                                    id,
-                                )
-                        }
                         if (e.tagName in setOf("Image", "SequenceImages", "Character", "Word")) {
                             val resource = e.attr("resource")
                             if (namePattern.matches(resource))
@@ -892,6 +901,25 @@ object PackageVerifier {
                             "Exactly one drawable/mipmap preview required",
                         )
                     else checkRef(m.groupValues[1], m.groupValues[2], infoName)
+                    val hasFlavors =
+                        face
+                            ?.children()
+                            ?.filter { e -> e.tagName == "UserConfigurations" }
+                            ?.any { e -> e.children().any { it.tagName == "Flavors" } } == true
+                    if (hasFlavors) {
+                        for (tag in listOf("MultipleInstancesAllowed", "FlavorsSupported")) {
+                            if (
+                                it.children()
+                                    .singleOrNull { e -> e.tagName == tag }
+                                    ?.attr("value") != "true"
+                            )
+                                error(
+                                    "FLAVOR_INFO",
+                                    infoName,
+                                    "$tag must be true when Flavors are declared",
+                                )
+                        }
+                    }
                 }
                 if (
                     limits.requireCredits &&

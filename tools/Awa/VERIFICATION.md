@@ -7,9 +7,21 @@ The former implementation derived palettes from the most frequently occurring XM
 - Complication slots: labels, actual rendered and declared types, as-designed default. No forced EMPTY when untouched. Only compatible known system data providers; actual OEM availability and permissions still apply. Explicit capability-gated countdown uses a real precompiled Wearhyst primary provider with the authored native system fallback; the watch editor configures its timer, no automatic scheduling.
 - WHC1 old metadata is read from the signed raw definitions, rather than trusting the old synthetic color count; new signed metadata contains the settings and labels directly. Resource table templates retain original IDs and predeclare custom labels. User-defined palettes, removed/selected preset IDs, and slot overrides persist independently; stale palette schemas are not reused.
 
+Native WFF Flavors are system-companion presets, not extra phone-editor settings.
+Awa preserves their bindings and refuses deletion of referenced options. The
+existing phone format supports one native RGB palette; multiple native RGB
+configurations remain available through the watch's native editor. Awa does
+not silently rewrite a Flavor when changing individual default values or
+scene slot policies, so a default Flavor that binds those values may take
+precedence on a fresh native instance. Keep authored standalone defaults and
+the default Flavor aligned; native Flavor-wide editing is not implemented by
+the phone manager.
+
 ## Run the verification suite
 
-`WEARHYST_CATALOGUE_FILE` and `WEARHYST_CATALOGUE_PUBLIC_KEY` select the exact signed catalogue and public key. Run `./gradlew :Awa:customizationTest` and `./gradlew :Awa:matrix` with a disposable test identity. See the integrated toolchain guide for setup.
+`WEARHYST_CATALOGUE_FILE` and `WEARHYST_CATALOGUE_PUBLIC_KEY` select the exact signed catalogue and public key. Run `./gradlew :Awa:customizationTest` and `./gradlew :Awa:matrix` with a disposable test identity. See the integrated toolchain guide for setup. Run
+`./gradlew :Awa:flavorCustomizationTest` for the independent synthetic test
+that protects options referenced by Flavors.
 
 ## WEARBUILD1 tool handoff
 

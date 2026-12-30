@@ -141,6 +141,67 @@ def verify_structure(root):
     return count
 
 
+def scene_slots(root):
+    return [slot for scene in root.findall("Scene") for slot in scene.iter("ComplicationSlot")]
+
+
+def parse_flavors(root, xml_cfg, slots):
+    """Return canonical editor metadata and preset-specific provider policies."""
+    containers=root.findall("./UserConfigurations/Flavors")
+    if not containers:
+        return None,{}
+    require(len(containers)==1,"Expected one Flavors declaration")
+    container=containers[0]
+    require(1<=len(container)<=20 and all(f.tag=="Flavor" for f in container),
+            "Invalid Flavors declarations")
+    choices={}
+    for ident,cfg in xml_cfg.items():
+        choices[ident]=({"TRUE","FALSE"} if cfg.tag=="BooleanConfiguration" else
+                        {o.get("id") for o in cfg if o.tag in ("ListOption","ColorOption")})
+    actual_slots={e.get("slotId"):e for e in slots}
+    require(len(actual_slots)==len(slots),"Ambiguous Flavor scene slot")
+    result=[]
+    policies={}
+    for entry in container:
+        ident=entry.get("id")
+        label=entry.get("displayName")
+        require(ident and label and ident not in policies and 1<=len(entry)<=100,
+                "Invalid or duplicate Flavor ID/label")
+        settings={}
+        seen_slots=set()
+        slot_policies={}
+        for bind in entry:
+            if bind.tag=="Configuration":
+                key=bind.get("id")
+                option=bind.get("optionId")
+                require(key in choices and key not in settings and option and option in choices[key] and len(bind)==0,
+                        "Unknown or duplicate Flavor configuration/option")
+                settings[key]=option
+            elif bind.tag=="ComplicationSlot":
+                slot_id=bind.get("slotId")
+                require(slot_id in actual_slots and slot_id not in seen_slots and
+                        len(bind)<=1 and all(e.tag=="DefaultProviderPolicy" for e in bind),
+                        "Invalid Flavor scene slot reference")
+                seen_slots.add(slot_id)
+                if len(bind):
+                    policy=bind[0]
+                    supported=set(actual_slots[slot_id].get("supportedTypes","").split())|{"EMPTY"}
+                    require(len(policy)==0 and policy.get("defaultSystemProvider") and
+                            policy.get("defaultSystemProviderType") in supported and
+                            all(not policy.get(k) or policy.get(k) in supported
+                                for k in ("primaryProviderType","secondaryProviderType")),
+                            "Invalid Flavor provider policy")
+                    slot_policies[slot_id]=policy.attrib
+            else:
+                raise ValueError("Unexpected Flavor child")
+        require(bool(settings),"Flavor must select a configuration")
+        result.append({"id":ident,"label":label,"configurations":settings})
+        policies[ident]=slot_policies
+    default=container.get("defaultValue")
+    require(default in policies,"Unknown default Flavor")
+    return {"default":default,"options":result},policies
+
+
 def verify_editor(root, metadata, editor, complications):
     declared=metadata["editor"]
     require(declared.get("native_watch_face_editor",True) is True,"Native editor disabled")
@@ -151,13 +212,22 @@ def verify_editor(root, metadata, editor, complications):
     cfgs=by_id(rows,"face settings")
     uc=root.findall("UserConfigurations")
     require(len(uc)==1,"Expected one UserConfigurations block")
-    xml_cfg={e.get("id"):e for e in uc[0]}
-    require(len(xml_cfg)==len(uc[0]) and set(cfgs)==set(xml_cfg),"XML/native editor setting IDs mismatch")
+    definitions=[e for e in uc[0] if e.tag!="Flavors"]
+    xml_cfg={e.get("id"):e for e in definitions}
+    require(len(xml_cfg)==len(definitions) and set(cfgs)==set(xml_cfg),"XML/native editor setting IDs mismatch")
+    xml_slots=scene_slots(root)
+    flavors,_=parse_flavors(root,xml_cfg,xml_slots)
+    require(declared.get("flavors")==editor.get("flavors")==flavors,
+            "XML/native Flavor metadata mismatch")
     for ident,e in xml_cfg.items():
         row=cfgs[ident]
         require(row["type"]==e.tag and row["default"]==e.get("defaultValue"),f"{ident}: stale editor type/default")
         opts=by_id(row["options"],f"{ident}: options")
         children={o.get("id"):o for o in e}
+        if e.tag=="BooleanConfiguration" and not children:
+            require(set(opts)=={"TRUE","FALSE"} and row["default"] in opts,
+                    f"{ident}: XML/native boolean option/default mismatch")
+            continue
         require(len(children)==len(e) and list(opts)==list(children) and row["default"] in opts,f"{ident}: XML/native option IDs/order/default mismatch")
         for k,opt in children.items():
             require(opts[k].get("colors")==opt.get("colors"),f"{ident}/{k}: palette mismatch")
@@ -166,7 +236,6 @@ def verify_editor(root, metadata, editor, complications):
                 seq=colors.split()
                 require(seq and all(re.fullmatch(r"#[0-9A-Fa-f]{6}(?:[0-9A-Fa-f]{2})?",x) for x in seq),f"{ident}/{k}: noncanonical colors")
     declared_slots=by_id(slots,"complication slots","slot_id") if slots else {}
-    xml_slots=list(root.iter("ComplicationSlot"))
     require(len(declared_slots)==len(xml_slots)==len({e.get("slotId") for e in xml_slots}),"Complication slot IDs duplicate or missing")
     for slot in xml_slots:
         ident=slot.get("slotId")

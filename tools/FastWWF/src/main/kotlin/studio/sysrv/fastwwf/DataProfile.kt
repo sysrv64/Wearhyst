@@ -114,7 +114,8 @@ private constructor(
         val metadata = root.children("Metadata").map(::tree)
         val slots =
             root
-                .descendants()
+                .children("Scene")
+                .flatMap { it.descendants() }
                 .filter { it.tagName == "ComplicationSlot" }
                 .map {
                     attrs(it) +

@@ -47,9 +47,13 @@ UTF-8 line-based file, no duplicate keys, no unknown fields:
     data.WEATHER.IS_AVAILABLE=b:false
     data.WEATHER.IS_ERROR=b:true
 
-All authored defaults are recorded in output metadata. Overrides must be actual
-configuration IDs and options. Data is explicitly typed as n:number, s:string,
-b:true/b:false or null; clock fields come from the supplied instant and zone.
+All effective authored defaults are recorded in output metadata. When WFF Flavors
+are declared, the default Flavor selects its options and default provider
+policies. Supply optional `flavor=<authored-id>` to render another preset.
+Explicit `cfg.*` and `data.slot.<id>.type` values override the selected preset.
+A provider's actual data is still required to prove a complete host frame.
+Overrides must be actual configuration IDs and options. Data is explicitly
+typed as n:number, s:string, b:true/b:false or null; clock fields come from the supplied instant and zone.
 Provider/animation state is not guessed. The supplied source manifest must be
 resource-only and declare a WFF version no newer than the requested target;
 to test an older WFF profile, provide its actual lowered source, not a relabel.
