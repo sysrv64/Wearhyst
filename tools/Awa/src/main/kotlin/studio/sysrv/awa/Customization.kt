@@ -84,6 +84,10 @@ const val WEARHYST_JOURNEY = "WEARHYST_JOURNEY"
 const val WEARHYST_DEADLINE = "WEARHYST_DEADLINE"
 const val CALENDAR_WINDOW_CAPABILITY = "calendar-window-v2"
 const val WEARHYST_CALENDAR_WINDOW = "WEARHYST_CALENDAR_WINDOW"
+const val WAYMARK_ROUTE_CAPABILITY = "waymark-route-v2"
+const val WEARHYST_WAYMARK_ROUTE = "WEARHYST_WAYMARK_ROUTE"
+private const val WAYMARK_ROUTE_COMPONENT =
+    "studio.sysrv.wearhyst/studio.sysrv.wearhyst.runtime.WaymarkRouteDataSource"
 private const val CALENDAR_WINDOW_COMPONENT =
     "studio.sysrv.wearhyst/studio.sysrv.wearhyst.runtime.CalendarWindowDataSource"
 private const val JOURNEY_COMPONENT =
@@ -100,6 +104,7 @@ val SlotSpec.liveProvider: String?
                 "live_journey" -> WEARHYST_JOURNEY
                 "live_deadline" -> WEARHYST_DEADLINE
                 "live_calendar_window" -> WEARHYST_CALENDAR_WINDOW
+                "live_waymark_route" -> WEARHYST_WAYMARK_ROUTE
                 else -> null
             }
 
@@ -109,6 +114,7 @@ private fun runtimeComponent(provider: String): String? =
         WEARHYST_JOURNEY -> JOURNEY_COMPONENT
         WEARHYST_DEADLINE -> DEADLINE_COMPONENT
         WEARHYST_CALENDAR_WINDOW -> CALENDAR_WINDOW_COMPONENT
+        WEARHYST_WAYMARK_ROUTE -> WAYMARK_ROUTE_COMPONENT
         else -> null
     }
 
@@ -171,6 +177,19 @@ internal fun providerType(
                     runtimeCapabilities == null ||
                         (CALENDAR_WINDOW_CAPABILITY in runtimeCapabilities &&
                             PHONE_LIVE_CAPABILITY in runtimeCapabilities)
+                )
+                    listOf("RANGED_VALUE")
+                else emptyList()
+            WEARHYST_WAYMARK_ROUTE ->
+                if (
+                    runtimeCapabilities == null ||
+                        runtimeCapabilities.containsAll(
+                            setOf(
+                                PHONE_LIVE_CAPABILITY,
+                                CALENDAR_WINDOW_CAPABILITY,
+                                WAYMARK_ROUTE_CAPABILITY,
+                            )
+                        )
                 )
                     listOf("RANGED_VALUE")
                 else emptyList()

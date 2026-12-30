@@ -8,9 +8,12 @@ import android.app.job.JobInfo
 import android.app.job.JobParameters
 import android.app.job.JobScheduler
 import android.app.job.JobService
+import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.ContentUris
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.provider.CalendarContract
 import android.service.notification.NotificationListenerService
@@ -36,6 +39,9 @@ import studio.sysrv.wearhyst.live.CalendarSelection
 import studio.sysrv.wearhyst.live.LiveSnapshot
 import studio.sysrv.wearhyst.live.LiveWire
 import studio.sysrv.wearhyst.live.TimedEvent
+import studio.sysrv.wearhyst.live.WaymarkIdentity
+import studio.sysrv.wearhyst.live.WaymarkPrompt
+import studio.sysrv.wearhyst.live.WaymarkSession
 import studio.sysrv.wearhyst.live.selectCalendarEvents
 
 internal data class LiveOptions(
@@ -92,6 +98,159 @@ internal class LivePhone private constructor(private val context: Context) {
             )
         )
     val options = mutable.asStateFlow()
+    // Process-local consent, never in preferences. Epoch invalidates an
+    // in-flight observation on a source or session change.
+    private val waymarkLock = Any()
+    private val waymarkSession = WaymarkSession()
+    private val waymarkMutable = MutableStateFlow<WaymarkPrompt?>(null)
+    val waymark = waymarkMutable.asStateFlow()
+    @Volatile private var waymarkTarget: String? = null
+    private var waymarkEpoch = 0L
+    private var waymarkExpiryJob: Job? = null
+    private var waymarkScheduledExpiry = 0L
+
+    private data class NavigationSample(
+        val reading: NavigationReading,
+        val key: String,
+        val postTime: Long,
+        val unique: Boolean,
+    )
+
+    private fun revokeWaymarkLocked() {
+        waymarkEpoch++
+        waymarkSession.revoke()
+        waymarkMutable.value = null
+        waymarkExpiryJob?.cancel()
+        waymarkExpiryJob = null
+        waymarkScheduledExpiry = 0L
+    }
+
+    fun clearWaymarkBinding() {
+        synchronized(waymarkLock) { revokeWaymarkLocked() }
+        forceRefresh()
+    }
+
+    fun onWaymarkSourceChanged() {
+        val hadConsent =
+            synchronized(waymarkLock) {
+                val confirmed = waymarkMutable.value?.confirmed == true
+                if (waymarkTarget != null) revokeWaymarkLocked()
+                confirmed
+            }
+        if (hadConsent) forceRefresh() else refresh()
+    }
+
+    fun onWaymarkWatchLost() {
+        val changed =
+            synchronized(waymarkLock) {
+                val changed = waymarkTarget != null || waymarkMutable.value != null
+                waymarkTarget = null
+                revokeWaymarkLocked()
+                changed
+            }
+        if (changed) forceRefresh()
+    }
+
+    private fun negotiateWaymark(target: String?) {
+        val changed =
+            synchronized(waymarkLock) {
+                if (waymarkTarget == target) false
+                else {
+                    revokeWaymarkLocked()
+                    waymarkTarget = target
+                    true
+                }
+            }
+        if (changed) forceRefresh()
+    }
+
+    private fun eligibleWaymark(
+        current: LiveOptions,
+        navigation: NavigationSample?,
+        event: Long,
+        exact: TimedEvent?,
+        now: Long,
+    ): WaymarkIdentity? {
+        val target = current.target ?: return null
+        val provider = current.navigator ?: return null
+        if (
+            waymarkTarget != target ||
+                windowTarget != target ||
+                !current.calendar ||
+                !calendarAllowed() ||
+                !listenerAllowed() ||
+                navigation == null ||
+                !navigation.unique ||
+                exact == null ||
+                exact.startMillis != event
+        )
+            return null
+        return WaymarkIdentity(
+                target,
+                provider,
+                navigation.key,
+                navigation.postTime,
+                navigation.reading.arrival,
+                exact.startMillis,
+                exact.endMillis,
+                java.time.ZoneId.systemDefault().id,
+            )
+            .takeIf { it.eligible(now) }
+    }
+
+    /** Explicit confirmation re-reads both observations, never trusting an old UI token. */
+    fun confirmWaymark(token: Long) {
+        scope.launch {
+            lock.withLock {
+                val current = mutable.value
+                val epoch = synchronized(waymarkLock) { waymarkEpoch }
+                val now = System.currentTimeMillis()
+                val nav = runCatching { navigation(current.navigator, now) }.getOrNull()
+                val event = if (current.calendar && calendarAllowed()) nextEvent(now) else 0L
+                val exact =
+                    if (current.calendar && calendarAllowed()) calendarEvents(now).uniqueNext
+                    else null
+                val candidate = eligibleWaymark(current, nav, event, exact, now)
+                synchronized(waymarkLock) {
+                    if (epoch != waymarkEpoch || mutable.value != current) return@synchronized
+                    waymarkMutable.value =
+                        waymarkSession.confirm(
+                            token,
+                            candidate,
+                            now,
+                            android.os.SystemClock.elapsedRealtime(),
+                        )
+                }
+            }
+            forceRefresh()
+        }
+    }
+
+    private fun scheduleWaymarkExpiry(expiry: Long, now: Long) {
+        // Under waymarkLock; an identical observation cannot prolong a lease.
+        if (expiry == waymarkScheduledExpiry && waymarkExpiryJob?.isActive == true) return
+        waymarkExpiryJob?.cancel()
+        waymarkScheduledExpiry = expiry
+        if (expiry == 0L) {
+            waymarkExpiryJob = null
+            return
+        }
+        val epoch = waymarkEpoch
+        waymarkExpiryJob = scope.launch {
+            delay((expiry - now).coerceAtLeast(1))
+            val revoked =
+                synchronized(waymarkLock) {
+                    if (waymarkEpoch != epoch) false
+                    else {
+                        waymarkExpiryJob = null
+                        revokeWaymarkLocked()
+                        true
+                    }
+                }
+            if (revoked) forceRefresh()
+        }
+    }
+
     @Volatile private var listener: LiveNavigationListener? = null
     private var lastNavigationKey: String? = null
     private var firstSeen = 0L
@@ -122,6 +281,12 @@ internal class LivePhone private constructor(private val context: Context) {
             watch.node.id.takeIf { LiveWire.WINDOW_CAPABILITY in watch.profile.runtimeCapabilities }
         val value = LiveOptions(target = watch.node.id, targetName = watch.node.displayName)
         mutable.value = value
+        negotiateWaymark(
+            watch.node.id.takeIf {
+                LiveWire.WAYMARK_CAPABILITY in watch.profile.runtimeCapabilities &&
+                    windowTarget == it
+            }
+        )
         save(value)
         forceRefresh()
     }
@@ -129,6 +294,7 @@ internal class LivePhone private constructor(private val context: Context) {
     fun disable() {
         val previous = mutable.value.target ?: return
         mutable.value = LiveOptions()
+        onWaymarkWatchLost()
         windowTarget = null
         save(mutable.value)
         arrangeCalendar()
@@ -149,6 +315,7 @@ internal class LivePhone private constructor(private val context: Context) {
         val old = mutable.value
         if (old.target == null) return
         mutable.value = old.copy(navigator = packageName, synced = null)
+        if (old.navigator != packageName) clearWaymarkBinding()
         save(mutable.value)
         forceRefresh()
     }
@@ -157,19 +324,28 @@ internal class LivePhone private constructor(private val context: Context) {
         val old = mutable.value
         if (old.target == null || enabled && !calendarAllowed()) return
         mutable.value = old.copy(calendar = enabled, synced = null)
+        if (old.calendar != enabled) clearWaymarkBinding()
         save(mutable.value)
         arrangeCalendar()
         forceRefresh()
     }
 
     fun onConfirmedWatch(watch: Watch) {
-        if (!supported(watch) || mutable.value.target != watch.node.id) return
+        if (!supported(watch) || mutable.value.target != watch.node.id) {
+            onWaymarkWatchLost()
+            return
+        }
         val negotiated =
             watch.node.id.takeIf { LiveWire.WINDOW_CAPABILITY in watch.profile.runtimeCapabilities }
         if (windowTarget != negotiated) {
             windowTarget = negotiated
             forceRefresh()
         }
+        negotiateWaymark(
+            watch.node.id.takeIf {
+                negotiated == it && LiveWire.WAYMARK_CAPABILITY in watch.profile.runtimeCapabilities
+            }
+        )
         val now = android.os.SystemClock.elapsedRealtime()
         // Home may report many successful inventory probes in one burst.
         if (lastConfirmed != 0L && now - lastConfirmed < 10_000L) return
@@ -179,6 +355,7 @@ internal class LivePhone private constructor(private val context: Context) {
     }
 
     fun permissionsChanged() {
+        if (!listenerAllowed() || !calendarAllowed()) clearWaymarkBinding()
         arrangeCalendar()
         forceRefresh()
     }
@@ -187,7 +364,10 @@ internal class LivePhone private constructor(private val context: Context) {
         service: LiveNavigationListener?,
         previous: LiveNavigationListener? = null,
     ) {
-        if (service != null || listener === previous) listener = service
+        if (service != null || listener === previous) {
+            if (listener !== service) clearWaymarkBinding()
+            listener = service
+        }
         refresh()
     }
 
@@ -204,6 +384,26 @@ internal class LivePhone private constructor(private val context: Context) {
     private val refreshSignals = Channel<Unit>(Channel.CONFLATED)
 
     init {
+        // System protected broadcasts; scoped to this process, no new permission.
+        val changeFilter =
+            IntentFilter(Intent.ACTION_TIME_CHANGED).apply {
+                addAction(Intent.ACTION_TIMEZONE_CHANGED)
+            }
+        val clockReceiver =
+            object : BroadcastReceiver() {
+                override fun onReceive(context: Context, intent: Intent) {
+                    if (
+                        intent.action == Intent.ACTION_TIME_CHANGED ||
+                            intent.action == Intent.ACTION_TIMEZONE_CHANGED
+                    )
+                        clearWaymarkBinding()
+                }
+            }
+        runCatching {
+            if (android.os.Build.VERSION.SDK_INT >= 33)
+                context.registerReceiver(clockReceiver, changeFilter, Context.RECEIVER_NOT_EXPORTED)
+            else @Suppress("DEPRECATION") context.registerReceiver(clockReceiver, changeFilter)
+        }
         scope.launch {
             for (signal in refreshSignals) {
                 delay(2_000)
@@ -226,26 +426,72 @@ internal class LivePhone private constructor(private val context: Context) {
             lock.withLock {
                 val current = mutable.value
                 val target = current.target ?: return@withLock
-                val now = nextTimestamp() ?: return@withLock
-                val reading = runCatching { navigation(current.navigator, now) }.getOrNull()
+                val now =
+                    nextTimestamp()
+                        ?: run {
+                            if (waymarkMutable.value?.confirmed == true) clearWaymarkBinding()
+                            return@withLock
+                        }
+                val epoch = synchronized(waymarkLock) { waymarkEpoch }
+                val navigation = runCatching { navigation(current.navigator, now) }.getOrNull()
+                val reading = navigation?.reading
                 val useWindow = windowTarget == target
+                val useWaymark = useWindow && waymarkTarget == target
                 val calendar = current.calendar && calendarAllowed()
                 // Preserve the exact previous future-start selection for v1/legacy deadline.
                 val event = if (calendar) nextEvent(now) else 0L
-                val window = if (calendar && useWindow) calendarEvents(now).window else null
-                val snapshot =
+                val selection =
+                    if (calendar && useWindow) calendarEvents(now) else CalendarSelection()
+                val window = selection.window
+                val candidate =
+                    if (useWaymark)
+                        eligibleWaymark(
+                            current,
+                            navigation,
+                            event,
+                            selection.uniqueNext,
+                            now,
+                        )
+                    else null
+                val calendarExpiry = if (event != 0L) now + CALENDAR_TTL else 0L
+                val navigationExpiry = if (reading != null) now + NAV_TTL else 0L
+                val routeExpiry =
+                    synchronized(waymarkLock) {
+                        if (epoch != waymarkEpoch || mutable.value != current) 0L
+                        else {
+                            val elapsed = android.os.SystemClock.elapsedRealtime()
+                            waymarkMutable.value = waymarkSession.observe(candidate, now, elapsed)
+                            waymarkSession
+                                .expiry(candidate, now, elapsed, calendarExpiry, navigationExpiry)
+                                .also { scheduleWaymarkExpiry(it, now) }
+                        }
+                    }
+                val initialSnapshot =
                     LiveSnapshot(
                         sentAtMillis = now,
-                        navigationExpiresAtMillis = if (reading != null) now + NAV_TTL else 0L,
+                        navigationExpiresAtMillis = navigationExpiry,
                         journeyStartedAtMillis = reading?.startedAt ?: 0L,
                         arrivalMillis = reading?.arrival ?: 0L,
                         progressPermille = reading?.progress ?: -1,
-                        calendarExpiresAtMillis = if (event != 0L) now + CALENDAR_TTL else 0L,
+                        calendarExpiresAtMillis = calendarExpiry,
                         eventStartMillis = event,
                         windowExpiresAtMillis = if (window != null) now + CALENDAR_TTL else 0L,
                         windowStartMillis = window?.startMillis ?: 0L,
                         windowEndMillis = window?.endMillis ?: 0L,
+                        waymarkExpiresAtMillis = routeExpiry,
+                        waymarkEventEndMillis =
+                            if (routeExpiry > 0) candidate?.eventEndMillis ?: 0L else 0L,
                     )
+                val snapshot =
+                    if (
+                        routeExpiry != 0L &&
+                            (synchronized(waymarkLock) { epoch != waymarkEpoch } ||
+                                waymarkTarget != target ||
+                                !calendarAllowed() ||
+                                !listenerAllowed())
+                    )
+                        initialSnapshot.copy(waymarkExpiresAtMillis = 0, waymarkEventEndMillis = 0)
+                    else initialSnapshot
                 if (mutable.value != current || useWindow != (windowTarget == target))
                     return@withLock
                 arrangeBoundary(window, now)
@@ -259,6 +505,8 @@ internal class LivePhone private constructor(private val context: Context) {
                         previous.eventStartMillis == snapshot.eventStartMillis &&
                         previous.windowStartMillis == snapshot.windowStartMillis &&
                         previous.windowEndMillis == snapshot.windowEndMillis &&
+                        previous.waymarkExpiresAtMillis == snapshot.waymarkExpiresAtMillis &&
+                        previous.waymarkEventEndMillis == snapshot.waymarkEventEndMillis &&
                         // Refresh leases ahead of expiry rather than waking the watch on
                         // each identical navigation or calendar notification.
                         (if (snapshot.navigationExpiresAtMillis == 0L)
@@ -271,7 +519,21 @@ internal class LivePhone private constructor(private val context: Context) {
                             previous.windowExpiresAtMillis == 0L
                         else previous.windowExpiresAtMillis > now + 300_000L)
                 if (unchanged && !forced) return@withLock
-                val success = deliver(target, snapshot, useWindow)
+                val success =
+                    deliver(
+                        target,
+                        snapshot,
+                        useWindow,
+                        useWaymark && waymarkTarget == target,
+                        epoch,
+                    )
+                if (!success && useWaymark) {
+                    // A rejected route may be a watch-local clock change.
+                    // Send one fresh no-route snapshot; a failed clear means
+                    // the selected connection itself must be re-established.
+                    if (snapshot.waymarkExpiresAtMillis > 0L) clearWaymarkBinding()
+                    else onWaymarkWatchLost()
+                }
                 delivered = if (success) target to snapshot else null
                 mutable.compareAndSet(current, current.copy(synced = success))
             }
@@ -291,14 +553,29 @@ internal class LivePhone private constructor(private val context: Context) {
         target: String,
         snapshot: LiveSnapshot,
         window: Boolean = false,
-    ): Boolean =
-        try {
+        waymarkProtocol: Boolean = false,
+        epoch: Long? = null,
+    ): Boolean {
+        return try {
+            if (
+                snapshot.waymarkExpiresAtMillis != 0L &&
+                    (!waymarkProtocol || synchronized(waymarkLock) { epoch != waymarkEpoch })
+            )
+                return false
             withTimeoutOrNull(8_000L) {
                 Wearable.getMessageClient(context)
                     .sendRequest(
                         target,
-                        if (window) LiveWire.WINDOW_PATH else LiveWire.PATH,
-                        if (window) LiveWire.encodeV2(snapshot) else LiveWire.encode(snapshot),
+                        when {
+                            waymarkProtocol -> LiveWire.WAYMARK_PATH
+                            window -> LiveWire.WINDOW_PATH
+                            else -> LiveWire.PATH
+                        },
+                        when {
+                            waymarkProtocol -> LiveWire.encodeWaymark(snapshot)
+                            window -> LiveWire.encodeV2(snapshot)
+                            else -> LiveWire.encode(snapshot)
+                        },
                     )
                     .await()
                     .contentEquals(LiveWire.ACK)
@@ -308,12 +585,14 @@ internal class LivePhone private constructor(private val context: Context) {
         } catch (_: Exception) {
             false
         }
+    }
 
-    private fun navigation(provider: String?, now: Long): NavigationReading? {
-        val candidate =
+    private fun navigation(provider: String?, now: Long): NavigationSample? {
+        val selected =
             if (provider != null && provider in navigators && listenerAllowed()) {
                 listener?.navigation(provider)
             } else null
+        val candidate = selected?.notification
         if (candidate == null) {
             lastNavigationKey = null
             firstSeen = 0
@@ -337,7 +616,13 @@ internal class LivePhone private constructor(private val context: Context) {
                     extras.getBoolean(Notification.EXTRA_CHRONOMETER_COUNT_DOWN, false),
                 n.`when`,
             )
-        if (structured != null && structured.arrival != 0L) return structured
+        if (structured != null && structured.arrival != 0L)
+            return NavigationSample(
+                structured,
+                candidate.key,
+                candidate.postTime,
+                selected.unique,
+            )
         // Treat only a very narrowly defined Google Maps ETA summary as an
         // estimate. No other notification strings are read or retained.
         val arrival =
@@ -349,13 +634,17 @@ internal class LivePhone private constructor(private val context: Context) {
                     java.time.ZoneId.systemDefault(),
                 )
             } else null
-        return if (arrival != null) {
-            NavigationReading(
-                firstSeen.coerceIn(now - LiveWire.HORIZON_MILLIS, now),
-                arrival,
-                structured?.progress ?: -1,
-            )
-        } else structured
+        val reading =
+            if (arrival != null) {
+                NavigationReading(
+                    firstSeen.coerceIn(now - LiveWire.HORIZON_MILLIS, now),
+                    arrival,
+                    structured?.progress ?: -1,
+                )
+            } else structured
+        return reading?.let {
+            NavigationSample(it, candidate.key, candidate.postTime, selected.unique)
+        }
     }
 
     // Instances expands recurrence. Only times and the all-day flag are read.
@@ -514,15 +803,23 @@ class LiveNavigationListener : NotificationListenerService() {
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var heartbeat: Job? = null
 
-    internal fun navigation(provider: String): StatusBarNotification? = runCatching {
-        activeNotifications
-            .orEmpty()
-            .filter {
+    internal data class NavigationSelection(
+        val notification: StatusBarNotification,
+        val unique: Boolean,
+    )
+
+    internal fun navigation(provider: String): NavigationSelection? = runCatching {
+        val candidates =
+            activeNotifications.orEmpty().filter {
                 it.packageName == provider &&
                     it.notification.category == Notification.CATEGORY_NAVIGATION &&
                     it.isOngoing
             }
+        candidates
             .maxByOrNull { it.postTime }
+            ?.let {
+                NavigationSelection(it, candidates.size == 1)
+            }
     }
         .getOrNull()
 
@@ -545,7 +842,7 @@ class LiveNavigationListener : NotificationListenerService() {
             sbn.packageName == phone.options.value.navigator &&
                 sbn.notification.category == Notification.CATEGORY_NAVIGATION
         )
-            phone.refresh()
+            phone.onWaymarkSourceChanged()
     }
 
     override fun onNotificationRemoved(sbn: StatusBarNotification) = onNotificationPosted(sbn)
@@ -571,6 +868,7 @@ class LiveCalendarJob : JobService() {
     override fun onStartJob(params: JobParameters): Boolean {
         running[params.jobId] = scope.launch {
             val phone = LivePhone.get(this@LiveCalendarJob)
+            if (params.jobId == LivePhone.CALENDAR_CHANGED) phone.onWaymarkSourceChanged()
             phone.update()
             running.remove(params.jobId)
             jobFinished(params, false)

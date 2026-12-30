@@ -180,11 +180,16 @@ class Bridge : WearableListenerService() {
 
     private val channels = java.util.concurrent.ConcurrentHashMap.newKeySet<ChannelClient.Channel>()
 
+    @Suppress("DEPRECATION", "OVERRIDE_DEPRECATION")
+    override fun onPeerDisconnected(peer: com.google.android.gms.wearable.Node) {
+        if (LiveStore(this).invalidateWaymark(peer.id)) LiveUpdates.request(this)
+    }
+
     override fun onRequest(nodeId: String, path: String, request: ByteArray): Task<ByteArray> {
         val task = TaskCompletionSource<ByteArray>()
         jobs.launch {
             try {
-                if (path == LiveWire.PATH || path == LiveWire.WINDOW_PATH) {
+                if (path == LiveWire.PATH || path == LiveWire.WINDOW_PATH || path == LiveWire.WAYMARK_PATH) {
                     // Data Layer checks the application ID and signer. This target-specific
                     // RPC is independent of Push slot mutations and never carries APKs.
                     require(LiveWire.matchesPath(path, request))

@@ -213,4 +213,5 @@
     <string name="editor_phone_deadline">Phone deadline</string>
     <string name="editor_phone_live_hint">Enable live data in Wearhyst settings and connect the updated watch companion. Missing or expired data stays empty.</string>
     <string name="editor_calendar_window">Calendar window</string>
+    <string name="editor_waymark_route">Matched appointment walking estimate</string>
 </resources>

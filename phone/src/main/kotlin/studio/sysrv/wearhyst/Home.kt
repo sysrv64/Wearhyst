@@ -59,7 +59,10 @@ class Home(val app:Application):AndroidViewModel(app) {
     private var discoveredAdbGuid:String?=null
     private val rememberedMode get() = prefs.getString("watch.mode",null)
     private fun syncState(){connection=session.status}
-    private fun beginSession():Long=session.begin().also{syncState()}
+    private fun beginSession():Long=session.begin().also{
+        LivePhone.get(app).onWaymarkWatchLost()
+        syncState()
+    }
     private fun markConnected(epoch:Long,status:Watch) {
         if(!session.current(epoch))return
         if(status.wireless && !adb.alive){
@@ -95,6 +98,7 @@ class Home(val app:Application):AndroidViewModel(app) {
     private fun markLost(epoch:Long) {
         if(!session.current(epoch))return
         val notify=session.lost(epoch)
+        LivePhone.get(app).onWaymarkWatchLost()
         syncState()
         // Keep the last confirmed watch and catalogue; only stale operations stop.
         plan=null
@@ -251,6 +255,7 @@ class Home(val app:Application):AndroidViewModel(app) {
 
     fun disconnect(){
         if(work!=null)return
+        LivePhone.get(app).onWaymarkWatchLost()
         session.forget();syncState()
         val previous=probe
         previous?.cancel()
@@ -693,6 +698,7 @@ class Home(val app:Application):AndroidViewModel(app) {
         // A probe only; do not stop user-requested install/build.
         probe?.cancel()
         if(connection==ConnectionStatus.RECONNECTING){
+            LivePhone.get(app).onWaymarkWatchLost()
             session.lost(session.generation);syncState()
         }
     }
@@ -1176,5 +1182,5 @@ class Home(val app:Application):AndroidViewModel(app) {
             Toast.makeText(app,R.string.saved,Toast.LENGTH_SHORT).show()
         } finally {pass.fill(' ')}
     }
-    override fun onCleared(){cancelBatch();cancelReinstall();session.disconnect();observer?.cancel();monitor?.cancel();probe?.cancel();adb.close();store?.close()}
+    override fun onCleared(){LivePhone.get(app).onWaymarkWatchLost();cancelBatch();cancelReinstall();session.disconnect();observer?.cancel();monitor?.cancel();probe?.cancel();adb.close();store?.close()}
 }

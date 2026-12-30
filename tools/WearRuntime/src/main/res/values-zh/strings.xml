@@ -21,4 +21,6 @@
     <string name="live_calendar_window">日程时间窗口</string>
     <string name="live_calendar_start_desc">距离日程开始</string>
     <string name="live_calendar_end_desc">距离日程结束</string>
+    <string name="live_waymark_route">Waymark 已确认的步行路线</string>
+    <string name="live_waymark_description">用户确认的前往下一项日程的步行路线</string>
 </resources>

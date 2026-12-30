@@ -21,4 +21,6 @@
     <string name="live_calendar_window">Интервал события</string>
     <string name="live_calendar_start_desc">До начала события календаря</string>
     <string name="live_calendar_end_desc">До окончания события календаря</string>
+    <string name="live_waymark_route">Подтверждённый пеший маршрут Waymark</string>
+    <string name="live_waymark_description">Подтверждённый пользователем пеший маршрут к ближайшему событию</string>
 </resources>

@@ -5,9 +5,11 @@ import android.content.Context
 import android.os.SystemClock
 import android.provider.Settings
 import android.util.Base64
+import java.time.ZoneId
 import studio.sysrv.wearhyst.live.LivePacketDecision
 import studio.sysrv.wearhyst.live.LiveSnapshot
 import studio.sysrv.wearhyst.live.LiveWire
+import studio.sysrv.wearhyst.live.WaymarkReceiptClock
 import studio.sysrv.wearhyst.live.calendarLeaseRemaining
 import studio.sysrv.wearhyst.live.decideLivePacket
 
@@ -45,6 +47,12 @@ class LiveStore(context: Context) {
                     ?.let {
                         runCatching { Base64.decode(it, Base64.DEFAULT) }.getOrNull()
                     }
+            val decoded = LiveWire.decode(bytes, now) ?: return@synchronized Result.REJECTED
+            val signature = decoded.waymarkSignature()
+            // Reject even a duplicate whose route was revoked by a clock or
+            // node change; the sender must clear before it can reassociate.
+            if (signature != null && signature == blockedWaymark)
+                return@synchronized Result.REJECTED
             val decision =
                 decideLivePacket(
                     enabled(),
@@ -60,7 +68,8 @@ class LiveStore(context: Context) {
                 LivePacketDecision.UNCHANGED -> return@synchronized Result.UNCHANGED
                 LivePacketDecision.APPLY -> Unit
             }
-            val snapshot = checkNotNull(LiveWire.decode(bytes, now))
+            val snapshot = decoded
+            val elapsed = SystemClock.elapsedRealtime()
             val encoded = Base64.encodeToString(bytes, Base64.NO_WRAP)
             // Persist before ACK. No history, text, event titles, coordinates or logging.
             val committed =
@@ -68,12 +77,24 @@ class LiveStore(context: Context) {
                     .edit()
                     .putString("node", node)
                     .putLong("last_sent", snapshot.sentAtMillis)
-                    .putLong("received_elapsed", SystemClock.elapsedRealtime())
+                    .putLong("received_elapsed", elapsed)
                     .putLong("received_wall", now)
                     .putInt("received_boot", bootCount())
                     .putString("packet", encoded)
                     .commit()
-            if (committed) Result.APPLIED else Result.REJECTED
+            if (committed) {
+                waymarkSignature = signature
+                waymarkClock = signature?.let {
+                    WaymarkReceiptClock.capture(
+                        snapshot.sentAtMillis,
+                        now,
+                        elapsed,
+                        ZoneId.systemDefault(),
+                    )
+                }
+                if (signature == null) blockedWaymark = null
+                Result.APPLIED
+            } else Result.REJECTED
         }
 
     fun load(now: Long = System.currentTimeMillis()): LiveSnapshot? =
@@ -109,6 +130,17 @@ class LiveStore(context: Context) {
             val windowExpiry =
                 if (windowLease > 0) minOf(s.windowExpiresAtMillis, now + windowLease) else 0L
             val windowFresh = windowExpiry > now && s.windowEndMillis > now
+            val routeClockValid =
+                waymarkClock?.valid(s.sentAtMillis, now, elapsed, ZoneId.systemDefault()) == true
+            if (!routeClockValid && waymarkSignature != null) invalidateWaymarkLocked()
+            val waymarkFresh =
+                routeClockValid &&
+                    waymarkSignature == s.waymarkSignature() &&
+                    !navExpired &&
+                    !calExpired &&
+                    s.waymarkExpiresAtMillis > now &&
+                    s.eventStartMillis > now &&
+                    s.arrivalMillis > now
             s.copy(
                 navigationExpiresAtMillis = if (navExpired) 0 else s.navigationExpiresAtMillis,
                 journeyStartedAtMillis = if (navExpired) 0 else s.journeyStartedAtMillis,
@@ -119,24 +151,54 @@ class LiveStore(context: Context) {
                 windowExpiresAtMillis = if (windowFresh) windowExpiry else 0L,
                 windowStartMillis = if (windowFresh) s.windowStartMillis else 0L,
                 windowEndMillis = if (windowFresh) s.windowEndMillis else 0L,
+                waymarkExpiresAtMillis = if (waymarkFresh) s.waymarkExpiresAtMillis else 0L,
+                waymarkEventEndMillis = if (waymarkFresh) s.waymarkEventEndMillis else 0L,
             )
         }
+
+    /**
+     * Called by system clock/zone and bound-node changes. Does not invalidate ordinary ETA/calendar
+     * data or create a new binding.
+     */
+    fun invalidateWaymark(node: String? = null): Boolean =
+        synchronized(lock) {
+            if (node != null && prefs.getString("node", null) != node) return@synchronized false
+            val hadRoute = waymarkSignature != null
+            invalidateWaymarkLocked()
+            hadRoute
+        }
+
+    private fun invalidateWaymarkLocked() {
+        if (waymarkSignature != null) blockedWaymark = waymarkSignature
+        waymarkSignature = null
+        waymarkClock = null
+    }
+
+    private fun LiveSnapshot.waymarkSignature(): WaymarkSignature? =
+        if (waymarkExpiresAtMillis > 0)
+            WaymarkSignature(eventStartMillis, waymarkEventEndMillis, arrivalMillis)
+        else null
 
     /** Local watch-side privacy control. An explicit reset is needed to bind another phone. */
     fun setEnabled(enabled: Boolean): Boolean =
         synchronized(lock) {
             val edit = prefs.edit().putBoolean("enabled", enabled)
-            if (!enabled)
+            if (!enabled) {
+                invalidateWaymarkLocked()
                 edit
                     .remove("packet")
                     .remove("received_elapsed")
                     .remove("received_wall")
                     .remove("received_boot")
+            }
             edit.commit()
         }
 
     fun resetPhone(): Boolean =
         synchronized(lock) {
+            waymarkSignature = null
+            blockedWaymark = null
+            waymarkClock = null
             prefs
                 .edit()
                 .remove("node")
@@ -148,8 +210,16 @@ class LiveStore(context: Context) {
                 .commit()
         }
 
+    private data class WaymarkSignature(val eventStart: Long, val eventEnd: Long, val arrival: Long)
+
     companion object {
         private val lock = Any()
+        // A restarted process cannot revive the previous user-attested lease
+        // by reading a stored numerical snapshot. Fresh signed observations
+        // still pass through the existing replay and node policy.
+        private var waymarkClock: WaymarkReceiptClock? = null
+        private var waymarkSignature: WaymarkSignature? = null
+        private var blockedWaymark: WaymarkSignature? = null
 
         private fun bootCount(context: Context): Int = runCatching {
             Settings.Global.getInt(context.contentResolver, Settings.Global.BOOT_COUNT, -1)

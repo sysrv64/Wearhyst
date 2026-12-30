@@ -6,7 +6,7 @@ import studio.sysrv.wearos.catalogue.CatalogueEntry
 import studio.sysrv.wearos.catalogue.PreviewDescriptor
 
 fun main() {
-    val caps = setOf(PHONE_LIVE_CAPABILITY, CALENDAR_WINDOW_CAPABILITY)
+    val caps = setOf(PHONE_LIVE_CAPABILITY, CALENDAR_WINDOW_CAPABILITY, WAYMARK_ROUTE_CAPABILITY)
     fun fixture(name: String, primary: String): ByteArray =
         """
         <WatchFace width="480" height="480"><Scene>
@@ -37,6 +37,11 @@ fun main() {
                 "live_calendar_window",
                 WEARHYST_CALENDAR_WINDOW,
                 "studio.sysrv.wearhyst/studio.sysrv.wearhyst.runtime.CalendarWindowDataSource",
+            ),
+            Triple(
+                "live_waymark_route",
+                WEARHYST_WAYMARK_ROUTE,
+                "studio.sysrv.wearhyst/studio.sysrv.wearhyst.runtime.WaymarkRouteDataSource",
             ),
         )) {
         val bytes = fixture(label, component)
@@ -75,23 +80,37 @@ fun main() {
                     listOf(AS_DESIGNED, "EMPTY")
             )
         }
+        if (provider == WEARHYST_WAYMARK_ROUTE) {
+            check(
+                d.providerChoices(2, 4, caps - WAYMARK_ROUTE_CAPABILITY) ==
+                    listOf(AS_DESIGNED, "EMPTY")
+            )
+            check(
+                d.providerChoices(2, 4, caps - CALENDAR_WINDOW_CAPABILITY) ==
+                    listOf(AS_DESIGNED, "EMPTY")
+            )
+            check(
+                d.providerChoices(2, 4, caps - PHONE_LIVE_CAPABILITY) ==
+                    listOf(AS_DESIGNED, "EMPTY")
+            )
+        }
         check(FaceCustomization.edit(bytes, d, Options(), 4) === bytes)
         check(
             runCatching {
-                    FaceCustomization.edit(bytes, d, Options(icons = mapOf(2 to provider)), 4)
-                }
+                FaceCustomization.edit(bytes, d, Options(icons = mapOf(2 to provider)), 4)
+            }
                 .isFailure
         )
         check(
             runCatching {
-                    FaceCustomization.edit(
-                        bytes,
-                        d,
-                        Options(icons = mapOf(2 to "WATCH_BATTERY")),
-                        4,
-                        caps,
-                    )
-                }
+                FaceCustomization.edit(
+                    bytes,
+                    d,
+                    Options(icons = mapOf(2 to "WATCH_BATTERY")),
+                    4,
+                    caps,
+                )
+            }
                 .isFailure
         )
         val off =
@@ -111,5 +130,6 @@ fun main() {
     check(providerType(WEARHYST_JOURNEY, general.types, 4, caps) == "SHORT_TEXT")
     val genericRange = SlotSpec(1, setOf("RANGED_VALUE", "EMPTY"), "EMPTY", "generic")
     check(WEARHYST_CALENDAR_WINDOW !in providers(genericRange, 4, caps))
+    check(WEARHYST_WAYMARK_ROUTE !in providers(genericRange, 4, caps))
     println("Live provider Awa policy: PASS")
 }

@@ -20,4 +20,17 @@
     <string name="live_data_manage_access">管理通知访问</string>
     <string name="live_data_grant_access">授予通知访问权限</string>
     <string name="live_data_none">无</string>
+    <string name="live_waymark_title">Waymark 前往日程的步行路线</string>
+    <string name="live_waymark_detail">可选。将当前选定的步行导航与一个明确的下一项日程关联。Wearhyst 不知道目的地或交通方式，必须由你确认。关联不会保存。</string>
+    <string name="live_waymark_requires_companion">请先连接已更新配套应用的选定手表。</string>
+    <string name="live_waymark_waiting">等待有效的预计到达时间与明确的下一项日程。请启用上述两个数据源。</string>
+    <string name="live_waymark_event">下一项日程：%1$s – %2$s</string>
+    <string name="live_waymark_eta">选定路线预计到达时间：%1$s</string>
+    <string name="live_waymark_confirmed">已确认当前关联。导航或日程变更、连接丢失或超时后将清除关联。</string>
+    <string name="live_waymark_reconfirm">尚未关联。仅在当前路线确实是前往该日程的步行路线时确认。</string>
+    <string name="live_waymark_clear">清除关联</string>
+    <string name="live_waymark_confirm">确认步行路线</string>
+    <string name="live_waymark_attest">我确认当前选定导航是前往上述日程的步行路线。Wearhyst 仅传送日程时间及预计到达时间。变更后必须重新确认。</string>
+    <string name="live_waymark_confirm_button">我确认</string>
+    <string name="live_waymark_cancel">取消</string>
 </resources>

@@ -16,7 +16,12 @@ data class TimedEvent(val startMillis: Long, val endMillis: Long) {
             endMillis - startMillis <= LiveWire.HORIZON_MILLIS
 }
 
-data class CalendarSelection(val nextStartMillis: Long = 0L, val window: TimedEvent? = null)
+data class CalendarSelection(
+    val nextStartMillis: Long = 0L,
+    val window: TimedEvent? = null,
+    /** Null for tied or incomplete next-event boundaries: no identity is inferred. */
+    val uniqueNext: TimedEvent? = null,
+)
 
 /**
  * Select the next future start independently for legacy deadline consumers. The window prefers an
@@ -31,16 +36,24 @@ fun selectCalendarEvents(
     require(limit in 1..512)
     if (now <= 0 || now > Long.MAX_VALUE - 2 * LiveWire.HORIZON_MILLIS) return CalendarSelection()
     var nextStart = 0L
+    var uniqueNext: TimedEvent? = null
     var active: TimedEvent? = null
     var next: TimedEvent? = null
     for ((index, event) in events.withIndex()) {
         if (index >= limit) return CalendarSelection()
         if (
             event.startMillis in (now + 1)..(now + LiveWire.HORIZON_MILLIS) &&
-                event.endMillis >= event.startMillis &&
-                (nextStart == 0L || event.startMillis < nextStart)
-        )
-            nextStart = event.startMillis
+                event.endMillis >= event.startMillis
+        ) {
+            if (nextStart == 0L || event.startMillis < nextStart) {
+                nextStart = event.startMillis
+                uniqueNext = event.takeIf { it.validWindow(now) }
+            } else if (event.startMillis == nextStart) {
+                // Even identical time ranges may belong to independent events.
+                // Without reading identifiers the user cannot confirm either one.
+                uniqueNext = null
+            }
+        }
         if (!event.validWindow(now)) continue
         if (event.startMillis <= now) {
             val old = active
@@ -60,7 +73,7 @@ fun selectCalendarEvents(
                 next = event
         }
     }
-    return CalendarSelection(nextStart, active ?: next)
+    return CalendarSelection(nextStart, active ?: next, uniqueNext)
 }
 
 enum class CalendarPhase {

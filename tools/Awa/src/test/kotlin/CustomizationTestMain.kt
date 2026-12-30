@@ -2,7 +2,6 @@
 package studio.sysrv.awa
 
 import java.io.File
-import java.util.zip.ZipFile
 import studio.sysrv.wearos.catalogue.*
 
 fun main() {
@@ -50,7 +49,11 @@ fun main() {
                         face.providerChoices(
                             slot.id,
                             4,
-                            setOf(PHONE_LIVE_CAPABILITY, CALENDAR_WINDOW_CAPABILITY),
+                            setOf(
+                                PHONE_LIVE_CAPABILITY,
+                                CALENDAR_WINDOW_CAPABILITY,
+                                WAYMARK_ROUTE_CAPABILITY,
+                            ),
                         ) == listOf(AS_DESIGNED, "EMPTY", provider)
                     )
                     val off =
@@ -65,6 +68,7 @@ fun main() {
                             WEARHYST_JOURNEY -> "JourneyDataSource"
                             WEARHYST_DEADLINE -> "DeadlineDataSource"
                             WEARHYST_CALENDAR_WINDOW -> "CalendarWindowDataSource"
+                            WEARHYST_WAYMARK_ROUTE -> "WaymarkRouteDataSource"
                             else -> error("Unexpected live provider")
                         }
                     check(

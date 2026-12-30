@@ -41,6 +41,11 @@ object RuntimeAvailability {
                     LiveStore.supportsCalendarWindow(context)
             )
                 add(LiveWire.WINDOW_CAPABILITY)
+            if (
+                LiveWire.WINDOW_CAPABILITY in this &&
+                    available(WaymarkRouteDataSource::class.java.name)
+            )
+                add(LiveWire.WAYMARK_CAPABILITY)
         }
     }
 }

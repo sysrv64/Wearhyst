@@ -213,4 +213,5 @@
     <string name="editor_phone_deadline">Событие с телефона</string>
     <string name="editor_phone_live_hint">Включите живые данные в настройках Wearhyst и подключите обновлённое приложение на часах. Недоступные или устаревшие данные не отображаются.</string>
     <string name="editor_calendar_window">Интервал события</string>
+    <string name="editor_waymark_route">Подтверждённый пеший маршрут к событию</string>
 </resources>

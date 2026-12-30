@@ -20,4 +20,17 @@
     <string name="live_data_manage_access">Управление доступом к уведомлениям</string>
     <string name="live_data_grant_access">Разрешить доступ к уведомлениям</string>
     <string name="live_data_none">Нет</string>
+    <string name="live_waymark_title">Маршрут Waymark к встрече</string>
+    <string name="live_waymark_detail">Необязательно. Свяжите выбранный активный пеший маршрут с одним точным ближайшим событием. Wearhyst не знает пункт назначения и вид транспорта, поэтому требуется ваше подтверждение. Связь не сохраняется.</string>
+    <string name="live_waymark_requires_companion">Сначала подключите выбранные часы с обновлённым приложением-компаньоном.</string>
+    <string name="live_waymark_waiting">Ожидание свежего времени прибытия и одного однозначного ближайшего события. Включите оба источника выше.</string>
+    <string name="live_waymark_event">Следующее событие: %1$s – %2$s</string>
+    <string name="live_waymark_eta">Ожидаемое прибытие по выбранному маршруту: %1$s</string>
+    <string name="live_waymark_confirmed">Текущая связь подтверждена. Изменение маршрута или календаря, потеря соединения либо истечение времени сбрасывают её.</string>
+    <string name="live_waymark_reconfirm">Маршрут не связан. Подтвердите его только если это пеший маршрут к указанному событию.</string>
+    <string name="live_waymark_clear">Сбросить связь</string>
+    <string name="live_waymark_confirm">Подтвердить пеший маршрут</string>
+    <string name="live_waymark_attest">Я подтверждаю, что выбранная активная навигация ведёт ПЕШКОМ к указанному событию. Wearhyst передаст только время события и оценку прибытия. При изменении потребуется новое подтверждение.</string>
+    <string name="live_waymark_confirm_button">Подтверждаю</string>
+    <string name="live_waymark_cancel">Отмена</string>
 </resources>

@@ -112,6 +112,16 @@ fun main() {
             },
         "calendar window fixed ranged capability",
     )
+    verify(
+        WearRuntimeRegistry.capabilities
+            .single { it.id == "waymark-route-v2" }
+            .let {
+                it.component ==
+                    "studio.sysrv.wearhyst/studio.sysrv.wearhyst.runtime.WaymarkRouteDataSource" &&
+                    it.types == setOf(WearRuntimeRegistry.DataType.RANGED_VALUE)
+            },
+        "Waymark fixed ranged capability",
+    )
     // Exhaustively test integral time values over shortest timer + sampled longest timer range.
     val short = checkNotNull(Countdown.create(s, s.plusSeconds(60)))
     var previous = 100f

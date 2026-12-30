@@ -21,4 +21,6 @@
     <string name="live_calendar_window">Calendar window</string>
     <string name="live_calendar_start_desc">Calendar event starts in</string>
     <string name="live_calendar_end_desc">Calendar event ends in</string>
+    <string name="live_waymark_route">Waymark matched walking route</string>
+    <string name="live_waymark_description">User-confirmed walking route to the next timed appointment</string>
 </resources>

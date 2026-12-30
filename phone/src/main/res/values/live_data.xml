@@ -20,4 +20,17 @@
     <string name="live_data_manage_access">Manage notification access</string>
     <string name="live_data_grant_access">Grant notification access</string>
     <string name="live_data_none">None</string>
+    <string name="live_waymark_title">Waymark route to appointment</string>
+    <string name="live_waymark_detail">Optional. Link only the selected ongoing walking navigation to one exact next timed event. Wearhyst does not know the destination or transport mode; you must confirm it. The link is never saved.</string>
+    <string name="live_waymark_requires_companion">Connect the selected watch with the updated companion first.</string>
+    <string name="live_waymark_waiting">Waiting for a fresh estimated arrival and one unambiguous next timed event. Enable both sources above.</string>
+    <string name="live_waymark_event">Next event: %1$s – %2$s</string>
+    <string name="live_waymark_eta">Selected route estimated arrival: %1$s</string>
+    <string name="live_waymark_confirmed">Confirmed for the current observation. A navigation or calendar change, loss of connection or expiry clears the link.</string>
+    <string name="live_waymark_reconfirm">Not linked. Confirm the current route only if it is a walking route to this appointment.</string>
+    <string name="live_waymark_clear">Clear link</string>
+    <string name="live_waymark_confirm">Confirm walking route</string>
+    <string name="live_waymark_attest">I confirm that the selected ongoing navigation is a WALKING route to the exact timed appointment shown. Wearhyst will send only the numerical event time and estimated arrival. Any change requires confirmation again.</string>
+    <string name="live_waymark_confirm_button">I confirm</string>
+    <string name="live_waymark_cancel">Cancel</string>
 </resources>

@@ -21,12 +21,15 @@ data class LiveSnapshot(
     val windowExpiresAtMillis: Long = 0,
     val windowStartMillis: Long = 0,
     val windowEndMillis: Long = 0,
+    val waymarkExpiresAtMillis: Long = 0,
+    val waymarkEventEndMillis: Long = 0,
 ) {
     val empty: Boolean
         get() =
             navigationExpiresAtMillis == 0L &&
                 calendarExpiresAtMillis == 0L &&
-                windowExpiresAtMillis == 0L
+                windowExpiresAtMillis == 0L &&
+                waymarkExpiresAtMillis == 0L
 
     fun navigationFresh(now: Long): Boolean =
         navigationExpiresAtMillis > now && (progressPermille >= 0 || arrivalMillis > now)
@@ -40,6 +43,10 @@ object LiveWire {
     const val CAPABILITY = "phone-live-v1"
     const val WINDOW_PATH = "/wearhyst/live-v2"
     const val WINDOW_CAPABILITY = "calendar-window-v2"
+    const val WAYMARK_PATH = "/wearhyst/live-v2/waymark"
+    const val WAYMARK_CAPABILITY = "waymark-route-v2"
+    const val WAYMARK_COMPONENT =
+        "studio.sysrv.wearhyst/studio.sysrv.wearhyst.runtime.WaymarkRouteDataSource"
     const val WINDOW_COMPONENT =
         "studio.sysrv.wearhyst/studio.sysrv.wearhyst.runtime.CalendarWindowDataSource"
     const val JOURNEY_COMPONENT =
@@ -52,12 +59,14 @@ object LiveWire {
     const val CLOCK_SKEW_MILLIS = 30_000L
     const val SIZE = 56
     const val WINDOW_SIZE = 80
-    const val MAX_ENCODED_SIZE = ((WINDOW_SIZE + 2) / 3) * 4
+    const val WAYMARK_SIZE = 96
+    const val MAX_ENCODED_SIZE = ((WAYMARK_SIZE + 2) / 3) * 4
     val ACK: ByteArray
         get() = byteArrayOf(1)
 
     private const val MAGIC = 0x574C5631 // WLV1
     private const val WINDOW_MAGIC = 0x574C5632 // WLV2
+    private const val WAYMARK_MAGIC = 0x574C5232 // WLR2
     private const val EARLIEST = 946_684_800_000L
     private const val LATEST = 4_102_444_800_000L
 
@@ -94,6 +103,20 @@ object LiveWire {
             if (windowExpiry !in (sent + 1)..(sent + CALENDAR_TTL_MILLIS)) return false
             if (!TimedEvent(s.windowStartMillis, s.windowEndMillis).validWindow(sent)) return false
         }
+        // An optional route association only accompanies already-valid ETA and
+        // future calendar fields. It may not extend either underlying lease.
+        if (s.waymarkExpiresAtMillis == 0L) {
+            if (s.waymarkEventEndMillis != 0L) return false
+        } else {
+            if (
+                s.arrivalMillis <= sent ||
+                    s.eventStartMillis <= sent ||
+                    !TimedEvent(s.eventStartMillis, s.waymarkEventEndMillis).validWindow(sent)
+            )
+                return false
+            val limit = minOf(nav, eventExpiry, s.arrivalMillis, s.eventStartMillis)
+            if (s.waymarkExpiresAtMillis !in (sent + 1)..limit) return false
+        }
         return true
     }
 
@@ -107,17 +130,32 @@ object LiveWire {
         ) {
             "Window requires v2"
         }
-        return encodePacket(snapshot, false)
+        return encodePacket(snapshot, SIZE)
     }
 
-    fun encodeV2(snapshot: LiveSnapshot): ByteArray = encodePacket(snapshot, true)
+    fun encodeV2(snapshot: LiveSnapshot): ByteArray = encodePacket(snapshot, WINDOW_SIZE)
 
-    private fun encodePacket(snapshot: LiveSnapshot, window: Boolean): ByteArray {
+    fun encodeWaymark(snapshot: LiveSnapshot): ByteArray = encodePacket(snapshot, WAYMARK_SIZE)
+
+    private fun encodePacket(snapshot: LiveSnapshot, size: Int): ByteArray {
         require(structurallyValid(snapshot)) { "Invalid live snapshot" }
+        require(
+            size == WAYMARK_SIZE ||
+                (snapshot.waymarkExpiresAtMillis == 0L && snapshot.waymarkEventEndMillis == 0L)
+        ) {
+            "Route association requires negotiated Waymark path"
+        }
+        val magic =
+            when (size) {
+                SIZE -> MAGIC
+                WINDOW_SIZE -> WINDOW_MAGIC
+                WAYMARK_SIZE -> WAYMARK_MAGIC
+                else -> error("Unknown wire size")
+            }
         val b =
-            ByteBuffer.allocate(if (window) WINDOW_SIZE else SIZE)
+            ByteBuffer.allocate(size)
                 .order(ByteOrder.BIG_ENDIAN)
-                .putInt(if (window) WINDOW_MAGIC else MAGIC)
+                .putInt(magic)
                 .putLong(snapshot.sentAtMillis)
                 .putLong(snapshot.navigationExpiresAtMillis)
                 .putLong(snapshot.journeyStartedAtMillis)
@@ -125,10 +163,12 @@ object LiveWire {
                 .putInt(snapshot.progressPermille)
                 .putLong(snapshot.calendarExpiresAtMillis)
                 .putLong(snapshot.eventStartMillis)
-        if (window)
+        if (size != SIZE)
             b.putLong(snapshot.windowExpiresAtMillis)
                 .putLong(snapshot.windowStartMillis)
                 .putLong(snapshot.windowEndMillis)
+        if (size == WAYMARK_SIZE)
+            b.putLong(snapshot.waymarkExpiresAtMillis).putLong(snapshot.waymarkEventEndMillis)
         return b.array()
     }
 
@@ -136,17 +176,27 @@ object LiveWire {
         when (path) {
             PATH -> bytes.size == SIZE && ByteBuffer.wrap(bytes).int == MAGIC
             WINDOW_PATH -> bytes.size == WINDOW_SIZE && ByteBuffer.wrap(bytes).int == WINDOW_MAGIC
+            WAYMARK_PATH ->
+                bytes.size == WAYMARK_SIZE && ByteBuffer.wrap(bytes).int == WAYMARK_MAGIC
             else -> false
         }
 
     /** Reject malformed, future or replay-window-expired packets before storing them. */
     fun decode(bytes: ByteArray, nowMillis: Long): LiveSnapshot? {
-        if (bytes.size !in setOf(SIZE, WINDOW_SIZE) || nowMillis !in EARLIEST..LATEST) return null
+        if (bytes.size !in setOf(SIZE, WINDOW_SIZE, WAYMARK_SIZE) || nowMillis !in EARLIEST..LATEST)
+            return null
         val b = ByteBuffer.wrap(bytes).order(ByteOrder.BIG_ENDIAN)
-        val window = bytes.size == WINDOW_SIZE
-        if (b.int != (if (window) WINDOW_MAGIC else MAGIC)) return null
+        val magic =
+            when (bytes.size) {
+                SIZE -> MAGIC
+                WINDOW_SIZE -> WINDOW_MAGIC
+                WAYMARK_SIZE -> WAYMARK_MAGIC
+                else -> return null
+            }
+        if (b.int != magic) return null
+        val window = bytes.size != SIZE
         val base = LiveSnapshot(b.long, b.long, b.long, b.long, b.int, b.long, b.long)
-        val s =
+        val v2 =
             if (window)
                 base.copy(
                     windowExpiresAtMillis = b.long,
@@ -154,6 +204,10 @@ object LiveWire {
                     windowEndMillis = b.long,
                 )
             else base
+        val s =
+            if (bytes.size == WAYMARK_SIZE)
+                v2.copy(waymarkExpiresAtMillis = b.long, waymarkEventEndMillis = b.long)
+            else v2
         if (!structurallyValid(s)) return null
         if (
             s.sentAtMillis !in

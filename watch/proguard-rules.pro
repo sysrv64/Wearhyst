@@ -9,3 +9,4 @@
 -keepnames class studio.sysrv.wearhyst.runtime.JourneyDataSource
 -keepnames class studio.sysrv.wearhyst.runtime.DeadlineDataSource
 -keepnames class studio.sysrv.wearhyst.runtime.CalendarWindowDataSource
+-keepnames class studio.sysrv.wearhyst.runtime.WaymarkRouteDataSource

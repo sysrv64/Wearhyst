@@ -43,6 +43,7 @@ private val providerItems =
         WEARHYST_JOURNEY to (R.string.editor_phone_journey to R.drawable.i_directions_walk),
         WEARHYST_DEADLINE to (R.string.editor_phone_deadline to R.drawable.i_event),
         WEARHYST_CALENDAR_WINDOW to (R.string.editor_calendar_window to R.drawable.i_event),
+        WEARHYST_WAYMARK_ROUTE to (R.string.editor_waymark_route to R.drawable.i_directions_walk),
         "EMPTY" to (R.string.off to R.drawable.i_radio_button_unchecked),
         "WATCH_BATTERY" to (R.string.battery to R.drawable.i_battery_full),
         "STEP_COUNT" to (R.string.steps to R.drawable.i_directions_walk),
@@ -886,6 +887,7 @@ fun Editor(h: Home, f: Design, w: Watch, close: () -> Unit) {
                             WEARHYST_JOURNEY in choices ||
                                 WEARHYST_DEADLINE in choices ||
                                 WEARHYST_CALENDAR_WINDOW in choices ||
+                                WEARHYST_WAYMARK_ROUTE in choices ||
                                 spec.liveProvider != null
                         )
                             Text(

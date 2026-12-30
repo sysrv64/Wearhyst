@@ -5,7 +5,7 @@ import studio.sysrv.wearhyst.live.LiveWire
 
 /** Fixed, reviewable capabilities of the companion APK; never supplied by catalogue content. */
 object WearRuntimeRegistry {
-    const val VERSION = 3
+    const val VERSION = 4
     const val CAPABILITY_ID = "local-countdown-v1"
     const val COMPONENT_CLASS = "studio.sysrv.wearhyst.runtime.CountdownDataSource"
     const val COMPONENT = "studio.sysrv.wearhyst/$COMPONENT_CLASS"
@@ -25,6 +25,11 @@ object WearRuntimeRegistry {
             Capability(
                 LiveWire.WINDOW_CAPABILITY,
                 LiveWire.WINDOW_COMPONENT,
+                setOf(DataType.RANGED_VALUE),
+            ),
+            Capability(
+                LiveWire.WAYMARK_CAPABILITY,
+                LiveWire.WAYMARK_COMPONENT,
                 setOf(DataType.RANGED_VALUE),
             ),
         )

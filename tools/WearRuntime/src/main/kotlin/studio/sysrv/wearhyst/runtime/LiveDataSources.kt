@@ -32,6 +32,7 @@ object LiveUpdates {
                 JourneyDataSource::class.java,
                 DeadlineDataSource::class.java,
                 CalendarWindowDataSource::class.java,
+                WaymarkRouteDataSource::class.java,
             )) {
             runCatching {
                 ComplicationDataSourceUpdateRequester.create(
@@ -322,13 +323,8 @@ class CalendarClockReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action !in setOf(Intent.ACTION_TIMEZONE_CHANGED, Intent.ACTION_TIME_CHANGED))
             return
-        runCatching {
-            ComplicationDataSourceUpdateRequester.create(
-                    context,
-                    ComponentName(context, CalendarWindowDataSource::class.java),
-                )
-                .requestUpdateAll()
-        }
+        LiveStore(context).invalidateWaymark()
+        LiveUpdates.request(context)
     }
 }
 
