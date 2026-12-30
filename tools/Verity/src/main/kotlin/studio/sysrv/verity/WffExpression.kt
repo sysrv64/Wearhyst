@@ -61,6 +61,23 @@ object WffExpression {
     private fun Value.num(): Double =
         (this as? Value.Num)?.value ?: fail("expected number, got ${this::class.simpleName}")
 
+    // clamp explicitly converts inputs to floating-point values in WFF. The
+    // host models bounded, locale-independent decimal strings; unsupported
+    // text, nonfinite values and booleans still fail rather than guessing.
+    private val clampDecimal = Regex("[+-]?[0-9]+(?:\\.[0-9]+)?")
+
+    private fun Value.clampNumber(): Double =
+        when (this) {
+            is Value.Num -> value.takeIf(Double::isFinite) ?: fail("non-finite clamp operand")
+            is Value.Str -> {
+                if (value.length !in 1..32 || !clampDecimal.matches(value))
+                    fail("unsupported numeric string in clamp")
+                value.toDoubleOrNull()?.takeIf(Double::isFinite)
+                    ?: fail("invalid numeric clamp operand")
+            }
+            else -> fail("expected numeric clamp operand, got ${this::class.simpleName}")
+        }
+
     private fun Value.str(): String =
         (this as? Value.Str)?.value ?: fail("expected string, got ${this::class.simpleName}")
 
@@ -459,8 +476,11 @@ object WffExpression {
             "cbrt" -> n(Math.cbrt(x(0)))
             "pow" -> n(x(0).pow(x(1)))
             "clamp" -> {
-                if (x(1) > x(2)) fail("clamp bounds reversed")
-                n(x(0).coerceIn(x(1), x(2)))
+                val value = a[0].clampNumber()
+                val lower = a[1].clampNumber()
+                val upper = a[2].clampNumber()
+                if (lower > upper) fail("clamp bounds reversed")
+                n(value.coerceIn(lower, upper))
             }
             "colorRgb",
             "colorArgb" -> {

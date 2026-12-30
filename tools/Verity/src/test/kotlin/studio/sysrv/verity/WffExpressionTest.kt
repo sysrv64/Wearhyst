@@ -48,6 +48,14 @@ object WffExpressionTest {
         num("log2(16)", 4.0)
         num("expm1(0)", 0.0)
         num("clamp(900,0,255)", 255.0)
+        num("clamp(\"1032\",0,1439)", 1032.0)
+        num("clamp(\"-0.5\",\"0\",\"2\")", 0.0)
+        num(
+            "clamp([COMPLICATION.TEXT],0,1439)",
+            1054.0,
+            mapOf("COMPLICATION.TEXT" to Value.Str("1054")),
+        )
+        bool("numberFormat(\"0\",clamp(\"1054\",0,1439)) == \"1054\"", true)
         num("colorRgb(255,0,0)", 0xFFFF0000.toInt().toDouble())
         num("colorArgb(128,255,0,0)", 0x80FF0000.toInt().toDouble())
         num("textLength(\"READY\")", 5.0)
@@ -112,6 +120,10 @@ object WffExpressionTest {
                 "rand(0,1)",
                 "numberFormat(\"0\",\"foo\")",
                 "clamp(1,2,0)",
+                "clamp(\"NaN\",0,1439)",
+                "clamp(\"1x\",0,1439)",
+                "clamp(\"1e4\",0,1439)",
+                "clamp(true,0,1439)",
                 "numberFormat(\"00\",2)+\":\"+numberFormat(\"00\",3)",
                 "true+2",
                 "\"abc\"<2",
