@@ -437,6 +437,30 @@ private fun Status(h: Home) {
                 text = { Text(s(R.string.picker)) },
                 confirmButton = { TextButton({ h.completed = 0 }) { Text(s(R.string.ok)) } },
             )
+        h.catalogueReady && h.error != 0 -> {
+            val retryRelease = h.failedRelease
+            AlertDialog(
+                onDismissRequest = h::dismissError,
+                title = { Text(s(h.error)) },
+                text = {
+                    val detail = h.errorDetail?.takeIf { it.isNotBlank() }
+                    if (detail != null) {
+                        Text(stringResource(R.string.error_detail_label, detail))
+                    }
+                },
+                confirmButton = {
+                    if (retryRelease != null) {
+                        Button({ h.update(retryRelease) }) { Text(s(R.string.retry)) }
+                    } else {
+                        TextButton(h::dismissError) { Text(s(R.string.ok)) }
+                    }
+                },
+                dismissButton =
+                    if (retryRelease != null) {
+                        { TextButton(h::dismissError) { Text(s(R.string.cancel)) } }
+                    } else null,
+            )
+        }
         r != null ->
             AlertDialog(
                 onDismissRequest = { h.release = null },

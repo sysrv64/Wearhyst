@@ -55,7 +55,7 @@ internal object EditorPreferences {
         }
         if (lists.isNotEmpty()) {
             val oldGroups = lists.split('/')
-            if (oldGroups.size !in 1..12) return Migration(false, false)
+            if (oldGroups.size !in 1..64) return Migration(false, false)
             val seen = mutableSetOf<String>()
             for (oldGroup in oldGroups) {
                 val fields = oldGroup.split(':', limit = 3)

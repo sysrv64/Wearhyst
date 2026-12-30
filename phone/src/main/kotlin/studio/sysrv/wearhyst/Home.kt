@@ -372,7 +372,9 @@ class Home(val app:Application):AndroidViewModel(app) {
     var work by mutableStateOf<Work?>(null)
     var error by mutableIntStateOf(0)
     var errorDetail by mutableStateOf<String?>(null)
-    private fun clearError() { error = 0; errorDetail = null }
+    var failedRelease by mutableStateOf<Release?>(null)
+    private fun clearError() { error = 0; errorDetail = null; failedRelease = null }
+    fun dismissError() { clearError() }
     private fun reportFailure(fallbackRes: Int, e: Exception, showOnScreen: Boolean = true): UiError {
         val ui = classifyFailure(fallbackRes, e)
         val logText = if (ui.detail.isNullOrBlank()) app.getString(ui.titleRes)
@@ -714,9 +716,12 @@ class Home(val app:Application):AndroidViewModel(app) {
                 if(force && release==null)Toast.makeText(app,R.string.catalogue_current,Toast.LENGTH_SHORT).show()
             }catch(e:CancellationException){throw e}
             catch(e:Exception){
-                val ui = classifyFailure(R.string.update_error, e)
-                android.util.Log.w("Wearhyst", "Catalogue update check failed: ${ui.detail}", e)
-                if(force)notice(ui.titleRes, ui.detail)
+                if(force) {
+                    reportFailure(R.string.update_error, e, showOnScreen = true)
+                } else {
+                    val ui = classifyFailure(R.string.update_error, e)
+                    android.util.Log.w("Wearhyst", "Catalogue update check failed: ${ui.detail}", e)
+                }
             }
             finally {checkingUpdate=false}
         }
@@ -725,8 +730,22 @@ class Home(val app:Application):AndroidViewModel(app) {
         clearError()
         release=null
         val status = watch
-        val fresh = io { library.stage(r) { work = Work(R.string.loading, it) } }
-        activate(fresh, status, keepSelection = true)
+        val fresh = try {
+            io { library.stage(r) { work = Work(R.string.loading, it) } }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            failedRelease = r
+            throw e
+        }
+        try {
+            activate(fresh, status, keepSelection = true)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            failedRelease = r
+            throw e
+        }
         if (status != null && connected) try {
             markConnected(session.generation, refresh(status))
         } catch (e: CancellationException) {

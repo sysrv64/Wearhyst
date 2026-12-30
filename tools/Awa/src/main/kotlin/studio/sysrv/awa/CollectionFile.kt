@@ -10,17 +10,22 @@ import studio.sysrv.wearos.catalogue.*
 private val nameId = Regex("[A-Za-z0-9_.-]{1,80}")
 private val providerName = Regex("[A-Z_]{1,40}")
 
-private fun token(value: String): String = value.also { require(nameId.matches(it)) }
+private fun token(value: String): String =
+    value.also { require(nameId.matches(it)) { "Invalid identifier token: $it" } }
 
 private fun decodeLabel(value: String): String {
-    require(value.length <= 1024 && value.matches(Regex("[A-Za-z0-9_-]*")))
+    require(value.length <= 1024 && value.matches(Regex("[A-Za-z0-9_-]*"))) {
+        "Invalid encoded label"
+    }
     val bytes = java.util.Base64.getUrlDecoder().decode(value)
     val text =
         java.nio.charset.StandardCharsets.UTF_8.newDecoder()
             .onMalformedInput(java.nio.charset.CodingErrorAction.REPORT)
             .decode(java.nio.ByteBuffer.wrap(bytes))
             .toString()
-    require(text.length <= 256 && text.none(Char::isISOControl))
+    require(text.length <= 256 && text.none(Char::isISOControl)) {
+        "Decoded label exceeds limit or contains control characters"
+    }
     return text
 }
 
@@ -66,26 +71,34 @@ data class Design(
 private fun nativePalette(encoded: String): PaletteSpec? {
     if (encoded.isEmpty()) return null
     val fields = encoded.split(':', limit = 3)
-    require(fields.size == 3)
+    require(fields.size == 3) { "Invalid palette metadata field count" }
     val id = token(fields[0])
     val default = token(fields[1])
     val choices =
         fields[2].split(';').map { row ->
             val items = row.split('~')
-            require(items.size == 4 && items[2] in setOf("0", "1"))
+            require(items.size == 4 && items[2] in setOf("0", "1")) {
+                "Invalid palette preset row in '$id'"
+            }
             PalettePreset(
                 token(items[0]),
                 decodeLabel(items[1]),
-                requireNotNull(parseRgbList(items[3].replace(',', ' '))),
+                requireNotNull(parseRgbList(items[3].replace(',', ' '))) {
+                    "Invalid palette RGB list in '$id'"
+                },
                 items[2] == "1",
             )
         }
-    require(
-        choices.size in 1..100 &&
-            choices.map { it.id }.distinct().size == choices.size &&
-            choices.singleOrNull { it.id == default }?.removable == false &&
-            choices.map { it.colors.size }.distinct().size == 1
-    )
+    require(choices.size in 1..100) { "Palette '$id' preset count out of range (${choices.size})" }
+    require(choices.map { it.id }.distinct().size == choices.size) {
+        "Duplicate palette preset id in '$id'"
+    }
+    require(choices.singleOrNull { it.id == default }?.removable == false) {
+        "Invalid default palette preset '$default' in '$id'"
+    }
+    require(choices.map { it.colors.size }.distinct().size == 1) {
+        "Inconsistent palette color channel count in '$id'"
+    }
     return PaletteSpec(id, default, choices)
 }
 
@@ -95,22 +108,37 @@ private fun listPalettes(encoded: String): List<ListPaletteSpec> {
         .split('/')
         .map { group ->
             val fields = group.split(':', limit = 4)
-            require(fields.size == 4)
+            require(fields.size == 4) { "Invalid list configuration field count" }
             val choices =
                 fields[3].split(';').map { row ->
                     val items = row.split('~')
-                    require(items.size == 3 && items[2] in setOf("0", "1"))
+                    require(items.size == 3 && items[2] in setOf("0", "1")) {
+                        "Invalid list option row in '${fields[0]}'"
+                    }
                     ListPreset(token(items[0]), decodeLabel(items[1]), items[2] == "1")
                 }
-            require(
-                choices.size in 1..100 &&
-                    choices.map { it.id }.distinct().size == choices.size &&
-                    choices.singleOrNull { it.id == fields[2] }?.removable == false
-            )
+            require(choices.size in 1..100) {
+                "List configuration '${fields[0]}' option count out of range (${choices.size})"
+            }
+            require(choices.map { it.id }.distinct().size == choices.size) {
+                "Duplicate option id in list configuration '${fields[0]}'"
+            }
+            require(choices.singleOrNull { it.id == fields[2] }?.removable == false) {
+                "Invalid default option '${fields[2]}' in list configuration '${fields[0]}'"
+            }
             ListPaletteSpec(token(fields[0]), decodeLabel(fields[1]), token(fields[2]), choices)
-                .also { spec -> require(spec.isPalette || choices.none { it.removable }) }
+                .also { spec ->
+                    require(spec.isPalette || choices.none { it.removable }) {
+                        "Non-palette list configuration '${spec.id}' has removable options"
+                    }
+                }
         }
-        .also { require(it.size <= 12 && it.map { g -> g.id }.distinct().size == it.size) }
+        .also {
+            require(it.size <= 64) { "Too many list configuration groups (${it.size} > 64)" }
+            require(it.map { g -> g.id }.distinct().size == it.size) {
+                "Duplicate list configuration group id"
+            }
+        }
 }
 
 private fun slotSpecs(encoded: String): List<SlotSpec> {
@@ -119,7 +147,7 @@ private fun slotSpecs(encoded: String): List<SlotSpec> {
         .split(';')
         .map { row ->
             val items = row.split(':')
-            require(items.size == 4)
+            require(items.size == 4) { "Invalid complication slot metadata" }
             val id = items[0].toInt()
             val types = items[1].split('+').filter(String::isNotEmpty).toSet()
             val provider = items[2].ifEmpty { null }
@@ -128,10 +156,15 @@ private fun slotSpecs(encoded: String): List<SlotSpec> {
                     types.isNotEmpty() &&
                     types.all(providerName::matches) &&
                     (provider == null || providerName.matches(provider))
-            )
+            ) { "Invalid complication slot '$id' specification" }
             SlotSpec(id, types, provider, decodeLabel(items[3]).ifEmpty { null })
         }
-        .also { require(it.size <= 32 && it.map { slot -> slot.id }.distinct().size == it.size) }
+        .also {
+            require(it.size <= 32) { "Too many complication slots (${it.size} > 32)" }
+            require(it.map { slot -> slot.id }.distinct().size == it.size) {
+                "Duplicate complication slot id"
+            }
+        }
 }
 
 private fun labels(encoded: String): Map<String, String> {
@@ -140,10 +173,10 @@ private fun labels(encoded: String): Map<String, String> {
         .split(';')
         .associate { row ->
             val items = row.split('~')
-            require(items.size == 2)
+            require(items.size == 2) { "Invalid string label row" }
             token(items[0]) to decodeLabel(items[1])
         }
-        .also { require(it.size <= 256) }
+        .also { require(it.size <= 512) { "Too many string labels (${it.size} > 512)" } }
 }
 
 private fun ByteArray.digest() =
@@ -156,7 +189,9 @@ class CollectionFile private constructor(private val zip: ZipFile, key: ByteArra
     Closeable, CatalogueTransport {
     companion object {
         fun load(file: File, key: ByteArray): CollectionFile {
-            require(file.length() in 128..201326592)
+            require(file.length() in 128..201326592) {
+                "Catalogue archive size out of range (${file.length()} bytes)"
+            }
             val zip = ZipFile(file)
             return try {
                 CollectionFile(zip, key)
@@ -174,12 +209,12 @@ class CollectionFile private constructor(private val zip: ZipFile, key: ByteArra
     val styles: List<SignedCatalogueStyle>
 
     private fun read(path: String, max: Int): ByteArray {
-        val e = requireNotNull(zip.getEntry(path))
-        require(e.size in 1..max.toLong())
+        val e = requireNotNull(zip.getEntry(path)) { "Missing archive entry '$path'" }
+        require(e.size in 1..max.toLong()) { "Archive entry '$path' size out of range (${e.size})" }
         return DataInputStream(zip.getInputStream(e)).use { input ->
             ByteArray(e.size.toInt()).also {
                 input.readFully(it)
-                require(input.read() == -1)
+                require(input.read() == -1) { "Archive entry '$path' exceeds declared size" }
             }
         }
     }
@@ -188,7 +223,9 @@ class CollectionFile private constructor(private val zip: ZipFile, key: ByteArra
 
     fun bytes(path: String): ByteArray {
         val sha = hashes.getValue(path)
-        return read(path, 32 shl 20).also { require(it.digest() == sha) }
+        return read(path, 32 shl 20).also {
+            require(it.digest() == sha) { "SHA-256 mismatch for '$path'" }
+        }
     }
 
     override fun open(relativePath: String) = bytes(relativePath).inputStream()
@@ -196,7 +233,7 @@ class CollectionFile private constructor(private val zip: ZipFile, key: ByteArra
     override fun close() = zip.close()
 
     init {
-        require(zip.size() in 4..4096)
+        require(zip.size() in 4..4096) { "Archive entry count out of range (${zip.size()})" }
         val data = read("WHC1", 512 * 1024)
         val signer = KeyFactory.getInstance("EC").generatePublic(X509EncodedKeySpec(key))
         require(
@@ -205,21 +242,25 @@ class CollectionFile private constructor(private val zip: ZipFile, key: ByteArra
                 update(data)
                 verify(read("signature.der", 128))
             }
-        )
+        ) { "Catalogue signature verification failed" }
         val lines = data.decodeToString().trimEnd().lines()
-        require(lines.first().startsWith("WHC1 "))
+        require(lines.first().startsWith("WHC1 ")) { "Invalid WHC1 manifest header" }
         revision = lines.first().substringAfter(' ').toLong()
-        require(revision > 0)
+        require(revision > 0) { "Invalid catalogue revision ($revision)" }
         for (line in lines.drop(1)) {
             val path = line.substringAfter(' ')
-            require(path.matches(Regex("[a-zA-Z0-9_./-]{1,240}")) && ".." !in path)
-            require(hashes.put(path, line.substringBefore(' ')) == null)
+            require(path.matches(Regex("[a-zA-Z0-9_./-]{1,240}")) && ".." !in path) {
+                "Invalid signed path '$path'"
+            }
+            require(hashes.put(path, line.substringBefore(' ')) == null) {
+                "Duplicate signed path '$path'"
+            }
         }
-        require(zip.size() == hashes.size + 2)
+        require(zip.size() == hashes.size + 2) { "Archive entry count does not match WHC1 inventory" }
         require(
             zip.entries().asSequence().map { it.name }.toSet() ==
                 hashes.keys + setOf("WHC1", "signature.der")
-        )
+        ) { "Archive entries do not match WHC1 inventory" }
         catalog = VerifiedCatalogue.open(this, hashes.getValue("index.json"))
         // Extended signed metadata contains exact authored presets and slot
         // contracts. Legacy WHC1 (five fields) is still accepted, but derive
@@ -228,7 +269,9 @@ class CollectionFile private constructor(private val zip: ZipFile, key: ByteArra
         val descriptions =
             if (hasSignedObject("descriptions.tsv")) {
                 val descriptionBytes = read("descriptions.tsv", MAX_STYLE_BYTES)
-                require(descriptionBytes.digest() == hashes.getValue("descriptions.tsv"))
+                require(descriptionBytes.digest() == hashes.getValue("descriptions.tsv")) {
+                    "SHA-256 mismatch for 'descriptions.tsv'"
+                }
                 parseCatalogueDescriptions(descriptionBytes, catalog.entries.map { it.id }.toSet())
             } else emptyMap()
         faces =
@@ -239,7 +282,7 @@ class CollectionFile private constructor(private val zip: ZipFile, key: ByteArra
                 }
                 val id = fields[0]
                 val type = fields[1]
-                val entry = requireNotNull(catalog.find(id))
+                val entry = requireNotNull(catalog.find(id)) { "Unknown face '$id' in faces.tsv" }
                 val oldSlotIds = fields[3].split(',').filter(String::isNotEmpty).map(String::toInt)
                 if (fields.size == 5) {
                     val raw = catalog.loadRawFace(id, this)
@@ -247,7 +290,9 @@ class CollectionFile private constructor(private val zip: ZipFile, key: ByteArra
                     val strings =
                         raw.resources.singleOrNull { it.path == "res/values/strings.xml" }?.bytes
                     val spec = FaceCustomization.inspect(xml)
-                    require(spec.slots.map { it.id } == oldSlotIds)
+                    require(spec.slots.map { it.id } == oldSlotIds) {
+                        "Complication slot mismatch for '$id'"
+                    }
                     Design(
                         entry,
                         type == "ANALOG",
@@ -258,13 +303,13 @@ class CollectionFile private constructor(private val zip: ZipFile, key: ByteArra
                         descriptions[id],
                     )
                 } else {
-                    require(fields[4].isEmpty())
+                    require(fields[4].isEmpty()) { "Unexpected legacy field for '$id'" }
                     val palette = nativePalette(fields[5])
                     val slots = slotSpecs(fields[6])
                     require(
                         slots.map { it.id } == oldSlotIds &&
                             (palette?.defaultColors?.size ?: 0) == fields[2].toInt()
-                    )
+                    ) { "Customization summary mismatch for '$id'" }
                     Design(
                         entry,
                         type == "ANALOG",
@@ -276,13 +321,17 @@ class CollectionFile private constructor(private val zip: ZipFile, key: ByteArra
                     )
                 }
             }
-        require(faces.map { it.id }.sorted() == catalog.entries.map { it.id }.sorted())
+        require(faces.map { it.id }.sorted() == catalog.entries.map { it.id }.sorted()) {
+            "faces.tsv does not match index.json face IDs"
+        }
         // WHC1 extension: all style membership and display names travel in the
         // signature's SHA-256 inventory. Legacy signed files still open normally.
         styles =
             if (hasSignedObject("styles.tsv")) {
                 val styleBytes = read("styles.tsv", MAX_STYLE_BYTES)
-                require(styleBytes.digest() == hashes.getValue("styles.tsv"))
+                require(styleBytes.digest() == hashes.getValue("styles.tsv")) {
+                    "SHA-256 mismatch for 'styles.tsv'"
+                }
                 parseCatalogueStyles(styleBytes, faces.map { it.id }.toSet())
             } else {
                 emptyList()
@@ -290,7 +339,9 @@ class CollectionFile private constructor(private val zip: ZipFile, key: ByteArra
     }
 
     fun verifyAll() {
-        require(hashes.keys.sumOf { zip.getEntry(it).size } <= 256L.shl(20))
+        require(hashes.keys.sumOf { zip.getEntry(it).size } <= 256L.shl(20)) {
+            "Total uncompressed catalogue size exceeds limit"
+        }
         hashes.keys.forEach { bytes(it) }
     }
 }
