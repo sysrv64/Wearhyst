@@ -77,6 +77,16 @@ class EditorTest(unittest.TestCase):
         rows={"settings":[copy.deepcopy(self.setting)],"complication_slots":[copy.deepcopy(self.slot)]}
         return M.verify_editor(self.root if root is None else root,{"editor":rows},copy.deepcopy(rows),{"slots":copy.deepcopy(rows["complication_slots"])})
     def test_editor_agrees(self):self.assertEqual((1,2,1),self.verify())
+    def test_native_flavor_resolves_exact_resource_label(self):
+        f=ET.fromstring('<Flavors defaultValue="blue"><Flavor id="blue" displayName="palette_blue"><Configuration id="palette" optionId="b"/></Flavor></Flavors>')
+        self.root.find("UserConfigurations").append(f)
+        rows={"settings":[self.setting],"complication_slots":[self.slot],
+              "flavors":{"default":"blue","options":[{"id":"blue","label":"Blue","configurations":{"palette":"b"}}]}}
+        args=(self.root,{"editor":rows},copy.deepcopy(rows),{"slots":[self.slot]})
+        self.assertEqual((1,2,1),M.verify_editor(*args,{"palette_blue":"Blue"}))
+        with self.assertRaisesRegex(ValueError,"Flavor metadata mismatch"):
+            M.verify_editor(*args,{"palette_blue":"Wrong"})
+
     def test_native_flavors_are_presets_not_duplicate_slots(self):
         f=ET.fromstring("""<Flavors defaultValue="blue"><Flavor id="blue" displayName="Blue">
             <Configuration id="palette" optionId="b"/>

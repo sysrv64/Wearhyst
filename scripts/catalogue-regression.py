@@ -202,7 +202,7 @@ def parse_flavors(root, xml_cfg, slots):
     return {"default":default,"options":result},policies
 
 
-def verify_editor(root, metadata, editor, complications):
+def verify_editor(root, metadata, editor, complications, string_labels=None):
     declared=metadata["editor"]
     require(declared.get("native_watch_face_editor",True) is True,"Native editor disabled")
     rows=declared["settings"]
@@ -217,8 +217,24 @@ def verify_editor(root, metadata, editor, complications):
     require(len(xml_cfg)==len(definitions) and set(cfgs)==set(xml_cfg),"XML/native editor setting IDs mismatch")
     xml_slots=scene_slots(root)
     flavors,_=parse_flavors(root,xml_cfg,xml_slots)
-    require(declared.get("flavors")==editor.get("flavors")==flavors,
-            "XML/native Flavor metadata mismatch")
+    advertised=declared.get("flavors")
+    require(advertised==editor.get("flavors"),"Face/editor Flavor metadata differs")
+    if flavors is not None:
+        # WFF displayName may be a literal or string resource name; the
+        # catalogue editor may publish the resolved English label.
+        require(isinstance(advertised,dict) and advertised.get("default")==flavors["default"]
+                and len(advertised.get("options",[]))==len(flavors["options"]),
+                "XML/native Flavor metadata mismatch")
+        for authored,published in zip(flavors["options"],advertised["options"]):
+            label=authored["label"]
+            resolved=(string_labels or {}).get(label.removeprefix("@string/"))
+            require(published.get("id")==authored["id"] and
+                    published.get("configurations")==authored["configurations"] and
+                    published.get("label") in {label,resolved} and
+                    isinstance(published.get("label"),str) and bool(published["label"]),
+                    "XML/native Flavor metadata mismatch")
+    else:
+        require(advertised is None,"XML/native Flavor metadata mismatch")
     for ident,e in xml_cfg.items():
         row=cfgs[ident]
         require(row["type"]==e.tag and row["default"]==e.get("defaultValue"),f"{ident}: stale editor type/default")
@@ -351,7 +367,9 @@ def source_audit(root:Path,a:Audit):
             manifest=local(directory,"AndroidManifest.xml")
             tree=parse_xml(xml)
             n=verify_structure(tree)
-            settings,options,slots=verify_editor(tree,metadata,editors[ident],complications[ident])
+            string_tree=parse_xml(local(directory,"res/values/strings.xml"))
+            labels={e.get("name"):"".join(e.itertext()) for e in string_tree.findall("string")}
+            settings,options,slots=verify_editor(tree,metadata,editors[ident],complications[ident],labels)
             native=read_manifest(manifest)
             require(native["package_id"]==metadata["package_id"],"Manifest package differs from face.json")
             for key in ("min_sdk","target_sdk","version_code","version_name"):
