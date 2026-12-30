@@ -225,16 +225,36 @@ class Home(val app:Application):AndroidViewModel(app) {
             adb.connect(endpoint,expected,guid) { transportToken ->
                 viewModelScope.launch {
                     if(session.current(epoch) && adb.currentTransport(transportToken)){
-                        markLost(epoch)
                         if(work==null && foreground){
                             val pending=probe
+                            val saved=adbEndpoint
                             if(pending?.isCompleted==false){
+                                markLost(epoch)
                                 viewModelScope.launch {
                                     pending.join()
                                     if(session.current(epoch)&&!connected&&work==null&&foreground)
                                         checkConnection(reconnect=true)
                                 }
-                            }else checkConnection(reconnect=true)
+                            } else if(saved!=null && watch!=null){
+                                // Try one silent reconnect to the saved endpoint before
+                                // surfacing a disconnect notification on transient Wi-Fi drops.
+                                val silent=try{
+                                    connectAdb(saved,epoch,expected?:watch?.node?.id,adbGuid)
+                                }catch(e:CancellationException){throw e}
+                                catch(_:Exception){null}
+                                if(silent!=null && session.current(epoch)){
+                                    markConnected(epoch,silent)
+                                }else{
+                                    markLost(epoch)
+                                    if(session.current(epoch)&&!connected&&work==null&&foreground)
+                                        checkConnection(reconnect=true)
+                                }
+                            } else {
+                                markLost(epoch)
+                                checkConnection(reconnect=true)
+                            }
+                        } else {
+                            markLost(epoch)
                         }
                     }
                 }
@@ -252,6 +272,7 @@ class Home(val app:Application):AndroidViewModel(app) {
     }
 
     private suspend fun refresh(w:Watch)=if(w.wireless)io{transportMutex.withLock{adb.refresh(w)}} else link.query(w.node)
+    private suspend fun checkAlive(w:Watch){if(w.wireless)io{transportMutex.withLock{adb.heartbeat(w)}}}
 
     fun disconnect(){
         if(work!=null)return
@@ -283,7 +304,7 @@ class Home(val app:Application):AndroidViewModel(app) {
         checkConnection(reconnect=true,force=true)
     }
 
-    private fun checkConnection(reconnect:Boolean=false,force:Boolean=false,standby:Boolean=false) {
+    private fun checkConnection(reconnect:Boolean=false,force:Boolean=false,standby:Boolean=false,heartbeatOnly:Boolean=false) {
         val current=watch?:return
         val epoch=session.generation
         if(work!=null || !foreground)return
@@ -291,8 +312,8 @@ class Home(val app:Application):AndroidViewModel(app) {
             if(!force)return
             // Await the cancelling probe before changing the transport.
             val previous=probe
-            probe=viewModelScope.launch{previous?.join();runReconnect(current,epoch,true,false)}
-        }else probe=viewModelScope.launch{runReconnect(current,epoch,reconnect,standby)}
+            probe=viewModelScope.launch{previous?.join();runReconnect(current,epoch,true,false,heartbeatOnly)}
+        }else probe=viewModelScope.launch{runReconnect(current,epoch,reconnect,standby,heartbeatOnly)}
     }
 
     /** Confirm route, epoch and foreground ownership before and after every transport call. */
@@ -300,16 +321,29 @@ class Home(val app:Application):AndroidViewModel(app) {
         session.current(epoch) && foreground && work==null &&
             watch?.node?.id==current.node.id && watch?.wireless==current.wireless
 
-    private suspend fun runReconnect(current:Watch,epoch:Long,reconnect:Boolean,standby:Boolean) {
+    private suspend fun runReconnect(current:Watch,epoch:Long,reconnect:Boolean,standby:Boolean,heartbeatOnly:Boolean=false) {
         if(!mayProbe(current,epoch))return
-        try {
-            if(connected){
-                val fresh=refresh(current)
-                if(mayProbe(current,epoch))markConnected(epoch,fresh)
-                if(connected)return
+        if(connected){
+            var alive=false
+            for(attempt in 1..2){
+                try {
+                    if(heartbeatOnly && current.wireless){
+                        checkAlive(current)
+                        if(mayProbe(current,epoch))alive=true
+                    }else{
+                        val fresh=refresh(current)
+                        if(mayProbe(current,epoch))markConnected(epoch,fresh)
+                        if(connected)alive=true
+                    }
+                    break
+                }catch(e:CancellationException){throw e}
+                catch(_:Exception){
+                    if(attempt<2 && mayProbe(current,epoch))delay(1_500L)
+                }
             }
-        }catch(e:CancellationException){throw e}
-        catch(_:Exception){markLost(epoch)}
+            if(alive)return
+            markLost(epoch)
+        }
         if(!reconnect && !connected)return
         if(!mayProbe(current,epoch))return
         // Do not re-enter the reconnecting presentation on an exhausted capability
@@ -327,26 +361,29 @@ class Home(val app:Application):AndroidViewModel(app) {
             if(!mayProbe(current,epoch))return
             try {
                 val fresh=if(current.wireless){
-                    // After a confirmed serial, discover only its known pairing GUID
-                    // (if available) to handle a new IP/connection port.
+                    // Try the last confirmed endpoint first for fast recovery before
+                    // spending time on DNS-SD discovery.
                     val saved=adbEndpoint
-                    val discovered=adbGuid?.let{io{adb.findEndpoint(it)}} ?: saved?.let{last->
-                        // Legacy pairing records may have no GUID. Query only the
-                        // remembered IP; connectAdb still requires the known serial.
-                        if(adbGuid==null)io{adb.discoverEndpoint(AdbLookup(AdbService.CONNECT,null,last.host))}else null
-                    }
-                    if(!mayProbe(current,epoch))return
-                    // A stale discovery hint must not suppress a usable saved
-                    // endpoint. Both candidates still require the authenticated
-                    // pairing GUID and original device serial.
                     var fresh:Watch?=null
-                    for(endpoint in listOfNotNull(discovered,saved).distinct()){
-                        if(!mayProbe(current,epoch))return
+                    if(saved!=null){
                         try {
-                            fresh=connectAdb(endpoint,epoch,current.node.id,adbGuid)
-                            break
+                            fresh=connectAdb(saved,epoch,current.node.id,adbGuid)
                         } catch(e:CancellationException){throw e}
-                        catch(_:Exception){/* try only the other known endpoint */}
+                        catch(_:Exception){/* fall back to bounded DNS-SD discovery */}
+                    }
+                    if(fresh==null && mayProbe(current,epoch)){
+                        val discovered=adbGuid?.let{io{adb.findEndpoint(it)}} ?: saved?.let{last->
+                            // Legacy pairing records may have no GUID. Query only the
+                            // remembered IP; connectAdb still requires the known serial.
+                            if(adbGuid==null)io{adb.discoverEndpoint(AdbLookup(AdbService.CONNECT,null,last.host))}else null
+                        }
+                        if(!mayProbe(current,epoch))return
+                        if(discovered!=null && discovered!=saved){
+                            try {
+                                fresh=connectAdb(discovered,epoch,current.node.id,adbGuid)
+                            } catch(e:CancellationException){throw e}
+                            catch(_:Exception){/* bounded retry continues */}
+                        }
                     }
                     fresh ?: continue
                 } else {
@@ -666,8 +703,14 @@ class Home(val app:Application):AndroidViewModel(app) {
                                 if(session.current(epoch)&&foreground&&!connected&&watch?.node?.id==id)
                                     checkConnection(reconnect=true)
                             }else checkConnection(reconnect=true)
-                        } else if(connected && id!=null &&
-                            (previous==null || (id in previous)!=(id in ids))){
+                        } else if(connected && id!=null && previous!=null && (id in previous) && (id !in ids)){
+                            // Debounce brief capability blips before probing the bridge.
+                            viewModelScope.launch {
+                                delay(2_000L)
+                                if(session.current(epoch) && foreground && connected && watch?.node?.id==id && reachableNodes?.contains(id)!=true)
+                                    checkConnection(reconnect=true)
+                            }
+                        } else if(connected && id!=null && previous==null){
                             // Requery actual inventory/bridge only on an identity-
                             // relevant reachability event, not unrelated nodes.
                             checkConnection(reconnect=true)
@@ -680,12 +723,12 @@ class Home(val app:Application):AndroidViewModel(app) {
             // Re-entry may race cancellation of a probe from the previous foreground.
             checkConnection(reconnect=true,force=true)
             while(isActive){
-                // No background polling. Online ADB needs a heartbeat; after
-                // the bounded reconnect burst, probe once every 45s while visible.
+                // No background polling. Online ADB needs a lightweight heartbeat; after
+                // the bounded reconnect burst, probe once every 15s while visible.
                 // This also handles a returned watch whose capability event was missed.
                 delay(foregroundProbeDelay(watch?.wireless==true,connected))
                 when(session.foregroundProbe(session.generation,foreground,watch!=null,work!=null,probe?.isCompleted==false)) {
-                    ForegroundProbe.HEARTBEAT -> checkConnection(reconnect=true)
+                    ForegroundProbe.HEARTBEAT -> checkConnection(reconnect=true,heartbeatOnly=true)
                     ForegroundProbe.RECOVERY -> checkConnection(reconnect=true,standby=true)
                     ForegroundProbe.NONE -> Unit
                 }
@@ -697,12 +740,9 @@ class Home(val app:Application):AndroidViewModel(app) {
         foreground=false
         observer?.cancel();observer=null;reachableNodes=null
         monitor?.cancel();monitor=null
-        // A probe only; do not stop user-requested install/build.
+        // A probe only; do not stop user-requested install/build or emit a false loss
+        // on brief foreground switches while reconnecting.
         probe?.cancel()
-        if(connection==ConnectionStatus.RECONNECTING){
-            LivePhone.get(app).onWaymarkWatchLost()
-            session.lost(session.generation);syncState()
-        }
     }
     fun requestCatalogueCheck()=checkUpdate(force=true)
     private fun checkUpdate(force:Boolean=false) {

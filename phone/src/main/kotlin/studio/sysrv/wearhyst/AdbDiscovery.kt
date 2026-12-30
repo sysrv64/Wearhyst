@@ -49,9 +49,15 @@ internal class AdbDiscovery(context: Context) {
         try {
             nsd.discoverServices(query.service.type,NsdManager.PROTOCOL_DNS_SD,listener)
             requested=true
-            // Observe the complete bounded window to detect ambiguous same-host advertisements.
+            // Observe briefly after a unique GUID match so duplicate same-host
+            // advertisements are still caught without stalling the full 5.5s window.
             withTimeoutOrNull(5_500L){
-                for(service in candidates){
+                while(true){
+                    val service=if(resolved.size==1 && query.guid!=null){
+                        withTimeoutOrNull(350L){candidates.receiveCatching().getOrNull()} ?: break
+                    } else {
+                        candidates.receiveCatching().getOrNull() ?: break
+                    }
                     val key=service.serviceName + if(Build.VERSION.SDK_INT>=33) ":${service.network}" else ""
                     if(!seen.add(key))continue
                     val result=withTimeoutOrNull(2_000L){resolve(service)}?:continue

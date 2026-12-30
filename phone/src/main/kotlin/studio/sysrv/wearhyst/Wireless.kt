@@ -99,7 +99,7 @@ class Wireless(context: Context) {
     /** Lightweight liveness query, not a package refresh; no commands on unknown identities. */
     fun heartbeat(w:Watch) {
         require(w.wireless && w.node.id == device)
-        check(command("getprop ro.serialno",5_000L) == device)
+        check(command("getprop ro.serialno",8_000L) == device)
     }
 
     private fun currentUser():Int = command("am get-current-user").toInt().also { require(it>=0) }

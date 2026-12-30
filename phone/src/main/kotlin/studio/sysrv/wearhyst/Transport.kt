@@ -81,11 +81,23 @@ class Link(private val context:Context) {
             // peers receive bounded observation batches.
             val client = Wearable.getMessageClient(context)
             suspend fun read(request: ByteArray): Watch {
-                val response = timed(if (remove == null) 15_000L else 120_000L) {
-                    client.sendRequest(node.id, path, request).await()
+                val maxAttempts = if (remove == null) 2 else 1
+                var lastError: IOException? = null
+                for (attempt in 1..maxAttempts) {
+                    try {
+                        val response = timed(if (remove == null) 20_000L else 120_000L) {
+                            client.sendRequest(node.id, path, request).await()
+                        }
+                        require(response.size in 1..131072)
+                        return parseWatch(node, JSONObject(response.decodeToString(throwOnInvalidSequence = true)))
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: IOException) {
+                        lastError = e
+                        if (attempt < maxAttempts) delay(1_000L) else throw e
+                    }
                 }
-                require(response.size in 1..131072)
-                return parseWatch(node, JSONObject(response.decodeToString(throwOnInvalidSequence = true)))
+                throw lastError ?: IOException("Wear OS connection timed out")
             }
             if (remove == null) {
                 var snapshot = if ((peerProtocols[node.id] ?: 0) >= 4) null else read(ByteArray(0))

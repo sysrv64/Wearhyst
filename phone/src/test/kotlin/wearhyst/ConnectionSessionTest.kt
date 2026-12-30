@@ -42,20 +42,20 @@ class ConnectionSessionTest {
     @Test fun retryIsBounded() {
         val s=ConnectionSession();val epoch=s.begin();s.online(epoch);s.lost(epoch)
         s.reconnecting(epoch)
-        assertEquals(listOf(1000L,4000L,10000L),List(3){s.nextRetryDelay(epoch)})
+        assertEquals(listOf(500L,1500L,3000L,6000L),List(4){s.nextRetryDelay(epoch)})
         // Delayed callbacks cannot restart an exhausted retry series.
         s.lost(epoch);s.reconnecting(epoch)
         assertNull(s.nextRetryDelay(epoch))
         s.resetRetryBudget(epoch)
-        assertEquals(1000L,s.nextRetryDelay(epoch))
+        assertEquals(500L,s.nextRetryDelay(epoch))
         s.online(epoch);s.lost(epoch)
-        assertEquals(1000L,s.nextRetryDelay(epoch))
+        assertEquals(500L,s.nextRetryDelay(epoch))
     }
     @Test fun exhaustedBurstStillAllowsForegroundRecoveryWithoutResettingBudget() {
         val s=ConnectionSession()
         val epoch=s.begin()
         s.online(epoch);s.lost(epoch);s.reconnecting(epoch)
-        repeat(3){assertNotNull(s.nextRetryDelay(epoch))}
+        repeat(4){assertNotNull(s.nextRetryDelay(epoch))}
         assertFalse(s.hasRetryBudget(epoch))
         s.lost(epoch)
         assertEquals(ForegroundProbe.RECOVERY,s.foregroundProbe(epoch,true,true,false,false))
@@ -82,9 +82,9 @@ class ConnectionSessionTest {
         assertEquals(ForegroundProbe.NONE,s.foregroundProbe(s.generation,true,false,false,false))
     }
     @Test fun recoveryHeartbeatCadenceRespectsPowerAndTransport() {
-        assertEquals(45_000L,foregroundProbeDelay(false,false))
-        assertEquals(45_000L,foregroundProbeDelay(true,false))
-        assertEquals(20_000L,foregroundProbeDelay(true,true))
+        assertEquals(15_000L,foregroundProbeDelay(false,false))
+        assertEquals(15_000L,foregroundProbeDelay(true,false))
+        assertEquals(30_000L,foregroundProbeDelay(true,true))
         assertEquals(60_000L,foregroundProbeDelay(false,true))
     }
     @Test fun staleRecoveryCannotResurrectForgottenOrChangedSession() {

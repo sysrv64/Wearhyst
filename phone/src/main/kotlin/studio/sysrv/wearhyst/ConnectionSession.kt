@@ -16,7 +16,7 @@ internal fun rememberedCapabilityReturned(previous:Set<String>?, now:Set<String>
     expectedId!=null && expectedId in now && previous?.contains(expectedId)!=true
 
 internal fun foregroundProbeDelay(wireless: Boolean, connected: Boolean): Long =
-    if (!connected) 45_000L else if (wireless) 20_000L else 60_000L
+    if (!connected) 15_000L else if (wireless) 30_000L else 60_000L
 
 internal class ConnectionSession(initialNavigationEpoch: Long = 0) {
     var navigationEpoch: Long = initialNavigationEpoch.coerceAtLeast(0)
@@ -110,8 +110,8 @@ internal class ConnectionSession(initialNavigationEpoch: Long = 0) {
     }
 }
 
-/** No more than three automatic attempts after a genuine loss. */
-internal val retryDelaysMillis = listOf(1_000L, 4_000L, 10_000L)
+/** Up to four automatic attempts after a genuine loss with faster initial retry. */
+internal val retryDelaysMillis = listOf(500L, 1_500L, 3_000L, 6_000L)
 
 internal data class WirelessEndpoint(val host: String, val port: Int) {
     init {
