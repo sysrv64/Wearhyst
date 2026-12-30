@@ -15,8 +15,8 @@ android {
         applicationId = "studio.sysrv.wearhyst"
         minSdk = 29
         targetSdk = 37
-        versionCode = 116
-        versionName = "1.2.2"
+        versionCode = 117
+        versionName = "1.3.0"
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
