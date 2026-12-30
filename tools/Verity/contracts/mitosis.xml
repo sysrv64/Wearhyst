@@ -109,7 +109,7 @@
     <Resources id="hour-glyph" select="//Group[@name='Ambient']//Image[starts-with(@resource,'ahour_')]" equals="ahour_2" />
     <Resources id="minute-glyph" select="//Group[@name='Ambient']//Image[starts-with(@resource,'aminute_')]" equals="aminute_37" />
   </Scenario>
-  <Scenario id="metadata-picker-scene" mode="PREVIEW" time="metadata" date="2026-12-28">
+  <Scenario id="metadata-picker-scene" mode="PREVIEW" time="10:09:42" date="2026-12-28">
     <Set name="IS_24_HOUR_MODE" type="boolean" value="true" />
     <Set name="HEART_RATE" type="number" value="72" />
     <Set name="STEP_COUNT" type="number" value="5000" />

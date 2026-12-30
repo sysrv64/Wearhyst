@@ -1,6 +1,6 @@
 # Exact native-motion scene reduction
 
-The four Nothing-inspired faces Capstan, Raster, Hopper and Pluck have
+The four industrial-style faces Capstan, Raster, Hopper and Pluck have
 authored fractional-second motion, independent of the optional Smooth Motion
 setting. Their frame cadence is controlled by Wear OS. Merely rounding
 `SECOND_MILLISECOND` does not change the source update cadence; do not

@@ -104,7 +104,7 @@
     <Visible id="ambient-scene" select="//Group[@name='Ambient_lime']" count="1" />
     <Resources id="clock-glyphs" select="//Group[@name='Ambient_lime']//Image[starts-with(@resource,'digit_ambient_')]" equals="digit_ambient_0 digit_ambient_2 digit_ambient_3 digit_ambient_7" />
   </Scenario>
-  <Scenario id="metadata-picker-scene" mode="PREVIEW" time="metadata" date="2026-12-28">
+  <Scenario id="metadata-picker-scene" mode="PREVIEW" time="10:08:00" date="2026-12-28">
     <Set name="IS_24_HOUR_MODE" type="boolean" value="true" />
     <Set name="HEART_RATE" type="number" value="72" />
     <Set name="STEP_COUNT" type="number" value="5000" />

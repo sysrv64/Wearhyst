@@ -14,7 +14,7 @@
     <Visible id="minute-dial" select="//Group[@name='Wall_ticks']" count="1" />
     <Visible id="minute-index" select="//Line[Transform[@target='endX' and contains(@value,'129*sin(rad(-0))')]]" count="1" />
   </Scenario>
-  <Scenario id="metadata-preview" mode="PREVIEW" time="metadata">
+  <Scenario id="metadata-preview" mode="PREVIEW" time="09:49:00">
     <Visible id="current-clock" select="//DigitalClock/TimeText" count="1" />
     <Attribute id="clock-format" select="//DigitalClock/TimeText" target="format" equals="hh:mm" />
     <Attribute id="clock-hour-format" select="//DigitalClock/TimeText" target="hourFormat" equals="24" />

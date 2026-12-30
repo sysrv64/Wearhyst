@@ -36,9 +36,9 @@ class CatalogueStyleTest {
     }
 
     @Test fun viewportKeysAreStableAcrossNewMetadata() {
-        val style = CatalogueStyle.saved("Nothing")
-        val before = catalogueStyleChips(listOf(styleFixture("nothing", "old-face")))
-        val after = catalogueStyleChips(listOf(styleFixture("nothing", "new-face"), styleFixture("fresh", "fresh-face")))
+        val style = CatalogueStyle.saved("Industrial")
+        val before = catalogueStyleChips(listOf(styleFixture("industrial", "old-face")))
+        val after = catalogueStyleChips(listOf(styleFixture("industrial", "new-face"), styleFixture("fresh", "fresh-face")))
         assertEquals(style, resolveCatalogueStyle(style, before))
         assertEquals(style, resolveCatalogueStyle(style, after))
         val keys = CatalogueFilter.entries.flatMap { filter ->
@@ -47,6 +47,6 @@ class CatalogueStyleTest {
         assertEquals(12, keys.size)
         assertEquals(keys.size, keys.toSet().size)
         assertEquals("catalogue.viewport.ALL.", catalogueViewportPrefix(CatalogueFilter.ALL, CatalogueStyle.ALL))
-        assertEquals("catalogue.viewport.INSTALLED.style.NOTHING.", catalogueViewportPrefix(CatalogueFilter.INSTALLED, style))
+        assertEquals("catalogue.viewport.INSTALLED.style.INDUSTRIAL.", catalogueViewportPrefix(CatalogueFilter.INSTALLED, style))
     }
 }

@@ -104,7 +104,7 @@
     <Visible id="ambient-scene" select="//Group[@name='Ambient']" count="1" />
     <Resources id="clock-pairs" select="//Group[@name='Ambient']//Image[starts-with(@resource,'pair_night_')]" equals="pair_night_2 pair_night_37" />
   </Scenario>
-  <Scenario id="metadata-picker-scene" mode="PREVIEW" time="metadata" date="2026-12-28">
+  <Scenario id="metadata-picker-scene" mode="PREVIEW" time="10:09:05" date="2026-12-28">
     <Set name="IS_24_HOUR_MODE" type="boolean" value="true" />
     <Set name="HEART_RATE" type="number" value="72" />
     <Set name="STEP_COUNT" type="number" value="5000" />

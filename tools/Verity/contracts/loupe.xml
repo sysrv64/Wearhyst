@@ -109,7 +109,7 @@
     <Visible id="hour-lens-visible" select="//Group[@name='HourLens']" count="1" />
     <Visible id="minute-lens-visible" select="//Group[@name='MinuteLens']" count="1" />
   </Scenario>
-  <Scenario id="metadata-picker-scene" mode="PREVIEW" time="metadata" date="2026-12-28">
+  <Scenario id="metadata-picker-scene" mode="PREVIEW" time="10:09:54" date="2026-12-28">
     <Set name="IS_24_HOUR_MODE" type="boolean" value="true" />
     <Set name="HEART_RATE" type="number" value="72" />
     <Set name="STEP_COUNT" type="number" value="5000" />

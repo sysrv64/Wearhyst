@@ -109,7 +109,7 @@
     <Resources id="clock-glyphs" select="//Group[@name='Always on']//Image[starts-with(@resource,'ambient_')]" equals="ambient_0 ambient_2 ambient_3 ambient_7" />
     <Visible id="seconds-tracer" select="//Group[@name='Seconds tracer']" count="0" />
   </Scenario>
-  <Scenario id="metadata-picker-scene" mode="PREVIEW" time="metadata" date="2026-12-28">
+  <Scenario id="metadata-picker-scene" mode="PREVIEW" time="09:59:58" date="2026-12-28">
     <Set name="IS_24_HOUR_MODE" type="boolean" value="true" />
     <Set name="HEART_RATE" type="number" value="72" />
     <Set name="STEP_COUNT" type="number" value="5000" />

@@ -107,7 +107,7 @@
     <Visible id="ambient-scene" select="//Group[@name='ambient_flower']" count="1" />
     <Visible id="accessibility-clock" select="//Group[@name='read_time']" count="1" />
   </Scenario>
-  <Scenario id="metadata-picker-scene" mode="PREVIEW" time="metadata" date="2026-12-28">
+  <Scenario id="metadata-picker-scene" mode="PREVIEW" time="10:11:08" date="2026-12-28">
     <Set name="IS_24_HOUR_MODE" type="boolean" value="true" />
     <Set name="HEART_RATE" type="number" value="72" />
     <Set name="STEP_COUNT" type="number" value="5000" />

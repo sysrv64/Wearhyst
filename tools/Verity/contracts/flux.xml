@@ -109,7 +109,7 @@
     <Visible id="active-oil-dial" select="//Group[@name='Oil dial']" count="0" />
     <Visible id="ambient-dial" select="//Group[@name='Ambient dial']" count="1" />
   </Scenario>
-  <Scenario id="metadata-picker-scene" mode="PREVIEW" time="metadata" date="2026-12-28">
+  <Scenario id="metadata-picker-scene" mode="PREVIEW" time="10:08:53" date="2026-12-28">
     <Set name="IS_24_HOUR_MODE" type="boolean" value="true" />
     <Set name="HEART_RATE" type="number" value="72" />
     <Set name="STEP_COUNT" type="number" value="5000" />

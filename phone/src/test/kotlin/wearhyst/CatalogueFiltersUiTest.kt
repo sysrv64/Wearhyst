@@ -35,17 +35,17 @@ class CatalogueFiltersUiTest {
                 Column {
                     CatalogueFilterChoices(type.value,{type.value=it})
                     CatalogueStyleChips(style.value, rememberScrollState(), { style.value = it },
-                        chips = catalogueStyleChips(listOf(styleFixture("nothing", "future-face"))))
+                        chips = catalogueStyleChips(listOf(styleFixture("industrial", "future-face"))))
                 }
             }
         }
         compose.onNodeWithTag("filter-ALL").assertIsSelected()
         compose.onNodeWithTag("filter-ANALOG").performClick().assertIsSelected()
         compose.onNodeWithTag("filter-ALL").assertIsNotSelected()
-        compose.onNodeWithTag("style-NOTHING").performScrollTo().performClick().assertIsSelected()
+        compose.onNodeWithTag("style-INDUSTRIAL").performScrollTo().performClick().assertIsSelected()
         compose.onNodeWithTag("style-ALL").assertIsNotSelected()
         compose.onNodeWithTag("filter-ANALOG").assertIsSelected()
-        compose.onNodeWithTag("style-NOTHING").performClick().assertIsNotSelected()
+        compose.onNodeWithTag("style-INDUSTRIAL").performClick().assertIsNotSelected()
         compose.runOnIdle {
             assertEquals(CatalogueStyle.ALL,style.value)
             assertEquals(CatalogueFilter.ANALOG,type.value)
