@@ -27,6 +27,26 @@
         </service>
 
         <service
+            android:name="studio.sysrv.wearhyst.runtime.CalendarWindowDataSource"
+            android:exported="true"
+            android:label="@string/live_calendar_window"
+            android:icon="@drawable/runtime_countdown_icon"
+            android:permission="com.google.android.wearable.permission.BIND_COMPLICATION_PROVIDER">
+            <intent-filter>
+                <action android:name="android.support.wearable.complications.ACTION_COMPLICATION_UPDATE_REQUEST"/>
+            </intent-filter>
+            <meta-data android:name="android.support.wearable.complications.SUPPORTED_TYPES" android:value="RANGED_VALUE"/>
+            <meta-data android:name="android.support.wearable.complications.UPDATE_PERIOD_SECONDS" android:value="0"/>
+        </service>
+
+        <receiver android:name="studio.sysrv.wearhyst.runtime.CalendarClockReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.TIMEZONE_CHANGED"/>
+                <action android:name="android.intent.action.TIME_SET"/>
+            </intent-filter>
+        </receiver>
+
+        <service
             android:name="studio.sysrv.wearhyst.runtime.CountdownDataSource"
             android:exported="true"
             android:label="@string/runtime_countdown"

@@ -38,3 +38,11 @@ Official references:
 - https://developer.android.com/jetpack/androidx/releases/wear-watchface
 
 Physical watch verification is still required for system chooser behavior, round-screen Date/TimePicker rendering, WFF renderer support of dynamic ranged values, ambient throttling, watch firmware behavior and actual power impact. There is no device-test claim.
+
+The optional calendar-window-v2 capability requires the installed, enabled,
+binding-permission-protected CalendarWindowDataSource and known watch boot
+count, as well as the legacy phone-live-v1 pair. This provider exposes only
+RANGED_VALUE (0–86400 seconds remaining; fixed START/END title; watch-local HH:mm target text) for authored
+`live_calendar_window` semantic slots with EMPTY fallback. It uses native
+time validity and timeline entries, cannot read arbitrary calendar fields
+on the watch, and does not infer route/event associations. See [live data](../../../docs/LIVE-DATA.md).

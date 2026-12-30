@@ -19,3 +19,6 @@ Version 2 adds the bounded phone-live-v1 journey and deadline providers.
 They are supplied by the updated watch companion, use numerical snapshots
 from the opted-in phone, and invalidate missing or expired data. Read
 [the integration and privacy contract](../../docs/LIVE-DATA.md).
+
+Version 3 adds the separately negotiated calendar-window-v2 provider for
+bounded numeric calendar event boundaries and native START/END timelines.

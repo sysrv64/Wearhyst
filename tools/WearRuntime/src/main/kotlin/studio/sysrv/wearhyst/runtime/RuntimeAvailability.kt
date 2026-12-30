@@ -14,18 +14,33 @@ object RuntimeAvailability {
         fun available(className: String): Boolean = runCatching {
             val component = ComponentName(context.packageName, className)
             val info = manager.getServiceInfo(component, PackageManager.ComponentInfoFlags.of(0))
-            val enabled = when (manager.getComponentEnabledSetting(component)) {
-                PackageManager.COMPONENT_ENABLED_STATE_ENABLED -> true
-                PackageManager.COMPONENT_ENABLED_STATE_DEFAULT -> info.enabled
-                else -> false
-            }
-            info.applicationInfo.enabled && enabled && info.exported &&
-                info.permission == "com.google.android.wearable.permission.BIND_COMPLICATION_PROVIDER"
-        }.getOrDefault(false)
+            val enabled =
+                when (manager.getComponentEnabledSetting(component)) {
+                    PackageManager.COMPONENT_ENABLED_STATE_ENABLED -> true
+                    PackageManager.COMPONENT_ENABLED_STATE_DEFAULT -> info.enabled
+                    else -> false
+                }
+            info.applicationInfo.enabled &&
+                enabled &&
+                info.exported &&
+                info.permission ==
+                    "com.google.android.wearable.permission.BIND_COMPLICATION_PROVIDER"
+        }
+            .getOrDefault(false)
         return buildList {
-            if (available(WearRuntimeRegistry.COMPONENT_CLASS)) add(WearRuntimeRegistry.CAPABILITY_ID)
-            if (available(JourneyDataSource::class.java.name) && available(DeadlineDataSource::class.java.name))
+            if (available(WearRuntimeRegistry.COMPONENT_CLASS))
+                add(WearRuntimeRegistry.CAPABILITY_ID)
+            if (
+                available(JourneyDataSource::class.java.name) &&
+                    available(DeadlineDataSource::class.java.name)
+            )
                 add(LiveWire.CAPABILITY)
+            if (
+                LiveWire.CAPABILITY in this &&
+                    available(CalendarWindowDataSource::class.java.name) &&
+                    LiveStore.supportsCalendarWindow(context)
+            )
+                add(LiveWire.WINDOW_CAPABILITY)
         }
     }
 }

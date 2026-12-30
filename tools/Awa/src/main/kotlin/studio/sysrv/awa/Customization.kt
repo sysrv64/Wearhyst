@@ -82,6 +82,10 @@ private const val COUNTDOWN_COMPONENT =
 const val PHONE_LIVE_CAPABILITY = "phone-live-v1"
 const val WEARHYST_JOURNEY = "WEARHYST_JOURNEY"
 const val WEARHYST_DEADLINE = "WEARHYST_DEADLINE"
+const val CALENDAR_WINDOW_CAPABILITY = "calendar-window-v2"
+const val WEARHYST_CALENDAR_WINDOW = "WEARHYST_CALENDAR_WINDOW"
+private const val CALENDAR_WINDOW_COMPONENT =
+    "studio.sysrv.wearhyst/studio.sysrv.wearhyst.runtime.CalendarWindowDataSource"
 private const val JOURNEY_COMPONENT =
     "studio.sysrv.wearhyst/studio.sysrv.wearhyst.runtime.JourneyDataSource"
 private const val DEADLINE_COMPONENT =
@@ -89,18 +93,24 @@ private const val DEADLINE_COMPONENT =
 
 /** Authored semantic slots must not be replaced with unrelated numeric data. */
 val SlotSpec.liveProvider: String?
-    get() = if (types != setOf("RANGED_VALUE", "EMPTY") || defaultProvider != "EMPTY") null else when (displayName?.removePrefix("@string/")) {
-        "live_journey" -> WEARHYST_JOURNEY
-        "live_deadline" -> WEARHYST_DEADLINE
+    get() =
+        if (types != setOf("RANGED_VALUE", "EMPTY") || defaultProvider != "EMPTY") null
+        else
+            when (displayName?.removePrefix("@string/")) {
+                "live_journey" -> WEARHYST_JOURNEY
+                "live_deadline" -> WEARHYST_DEADLINE
+                "live_calendar_window" -> WEARHYST_CALENDAR_WINDOW
+                else -> null
+            }
+
+private fun runtimeComponent(provider: String): String? =
+    when (provider) {
+        WEARHYST_COUNTDOWN -> COUNTDOWN_COMPONENT
+        WEARHYST_JOURNEY -> JOURNEY_COMPONENT
+        WEARHYST_DEADLINE -> DEADLINE_COMPONENT
+        WEARHYST_CALENDAR_WINDOW -> CALENDAR_WINDOW_COMPONENT
         else -> null
     }
-
-private fun runtimeComponent(provider: String): String? = when (provider) {
-    WEARHYST_COUNTDOWN -> COUNTDOWN_COMPONENT
-    WEARHYST_JOURNEY -> JOURNEY_COMPONENT
-    WEARHYST_DEADLINE -> DEADLINE_COMPONENT
-    else -> null
-}
 
 private val colorPattern = Regex("#[0-9A-Fa-f]{6}")
 private val opaqueArgb = Regex("#[fF]{2}[0-9A-Fa-f]{6}")
@@ -151,9 +161,18 @@ internal fun providerType(
                 if (runtimeCapabilities == null || COUNTDOWN_CAPABILITY in runtimeCapabilities)
                     listOf("SHORT_TEXT", "RANGED_VALUE")
                 else emptyList()
-            WEARHYST_JOURNEY, WEARHYST_DEADLINE ->
+            WEARHYST_JOURNEY,
+            WEARHYST_DEADLINE ->
                 if (runtimeCapabilities == null || PHONE_LIVE_CAPABILITY in runtimeCapabilities)
                     listOf("SHORT_TEXT", "RANGED_VALUE")
+                else emptyList()
+            WEARHYST_CALENDAR_WINDOW ->
+                if (
+                    runtimeCapabilities == null ||
+                        (CALENDAR_WINDOW_CAPABILITY in runtimeCapabilities &&
+                            PHONE_LIVE_CAPABILITY in runtimeCapabilities)
+                )
+                    listOf("RANGED_VALUE")
                 else emptyList()
             else -> emptyList()
         }
@@ -175,15 +194,18 @@ fun providers(wff: Int): List<String> =
 
 internal fun providers(slot: SlotSpec, wff: Int, runtimeCapabilities: Set<String>?): List<String> {
     val dedicated = slot.liveProvider
-    val candidates = if (dedicated != null) {
-        // AS_DESIGNED is added separately and preserves the authored primary + EMPTY fallback.
-        listOf("EMPTY", dedicated)
-    } else {
-        providers(wff) + listOf(WEARHYST_COUNTDOWN, WEARHYST_JOURNEY, WEARHYST_DEADLINE)
-    }
+    val candidates =
+        if (dedicated != null) {
+            // AS_DESIGNED is added separately and preserves the authored primary + EMPTY fallback.
+            listOf("EMPTY", dedicated)
+        } else {
+            providers(wff) + listOf(WEARHYST_COUNTDOWN, WEARHYST_JOURNEY, WEARHYST_DEADLINE)
+        }
     return candidates.filter { provider ->
         providerType(provider, slot.types, wff, runtimeCapabilities) != null &&
-            (runtimeComponent(provider) == null || "EMPTY" in slot.types || slot.defaultProvider != null)
+            (runtimeComponent(provider) == null ||
+                "EMPTY" in slot.types ||
+                slot.defaultProvider != null)
     }
 }
 

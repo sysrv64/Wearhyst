@@ -42,6 +42,7 @@ private val providerItems =
         WEARHYST_COUNTDOWN to (R.string.runtime_countdown to R.drawable.i_timer),
         WEARHYST_JOURNEY to (R.string.editor_phone_journey to R.drawable.i_directions_walk),
         WEARHYST_DEADLINE to (R.string.editor_phone_deadline to R.drawable.i_event),
+        WEARHYST_CALENDAR_WINDOW to (R.string.editor_calendar_window to R.drawable.i_event),
         "EMPTY" to (R.string.off to R.drawable.i_radio_button_unchecked),
         "WATCH_BATTERY" to (R.string.battery to R.drawable.i_battery_full),
         "STEP_COUNT" to (R.string.steps to R.drawable.i_directions_walk),
@@ -627,13 +628,21 @@ fun Editor(h: Home, f: Design, w: Watch, close: () -> Unit) {
                                 val unavailable =
                                     if (
                                         opts.icons[spec.id]?.let { selected ->
-                                            selected !in f.providerChoices(
+                                            selected !in
+                                                f.providerChoices(
                                                     spec.id,
                                                     version,
                                                     w.profile.runtimeCapabilities,
                                                 )
-                                        } == true || (spec.liveProvider != null && spec.id !in opts.icons &&
-                                            PHONE_LIVE_CAPABILITY !in w.profile.runtimeCapabilities)
+                                        } == true ||
+                                            (spec.liveProvider != null &&
+                                                spec.id !in opts.icons &&
+                                                spec.liveProvider !in
+                                                    f.providerChoices(
+                                                        spec.id,
+                                                        version,
+                                                        w.profile.runtimeCapabilities,
+                                                    ))
                                     )
                                         " · " + s(R.string.runtime_countdown_unavailable)
                                     else ""
@@ -873,7 +882,12 @@ fun Editor(h: Home, f: Design, w: Watch, close: () -> Unit) {
                                 }
                             }
                         }
-                        if (WEARHYST_JOURNEY in choices || WEARHYST_DEADLINE in choices || spec.liveProvider != null)
+                        if (
+                            WEARHYST_JOURNEY in choices ||
+                                WEARHYST_DEADLINE in choices ||
+                                WEARHYST_CALENDAR_WINDOW in choices ||
+                                spec.liveProvider != null
+                        )
                             Text(
                                 s(R.string.editor_phone_live_hint),
                                 Modifier.padding(12.dp),

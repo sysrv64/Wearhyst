@@ -184,10 +184,10 @@ class Bridge : WearableListenerService() {
         val task = TaskCompletionSource<ByteArray>()
         jobs.launch {
             try {
-                if (path == LiveWire.PATH) {
+                if (path == LiveWire.PATH || path == LiveWire.WINDOW_PATH) {
                     // Data Layer checks the application ID and signer. This target-specific
                     // RPC is independent of Push slot mutations and never carries APKs.
-                    require(request.size == LiveWire.SIZE)
+                    require(LiveWire.matchesPath(path, request))
                     when (LiveStore(this@Bridge).applyPacket(nodeId, request)) {
                         LiveStore.Result.APPLIED -> LiveUpdates.request(this@Bridge)
                         LiveStore.Result.UNCHANGED -> Unit

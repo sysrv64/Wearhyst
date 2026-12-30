@@ -18,4 +18,7 @@
     <string name="live_time_desc">预计行程时间进度</string>
     <string name="live_eta_desc">预计到达倒计时</string>
     <string name="live_event_desc">下一个定时日历事件</string>
+    <string name="live_calendar_window">日程时间窗口</string>
+    <string name="live_calendar_start_desc">距离日程开始</string>
+    <string name="live_calendar_end_desc">距离日程结束</string>
 </resources>

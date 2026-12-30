@@ -32,8 +32,11 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import studio.sysrv.wearhyst.live.CalendarSelection
 import studio.sysrv.wearhyst.live.LiveSnapshot
 import studio.sysrv.wearhyst.live.LiveWire
+import studio.sysrv.wearhyst.live.TimedEvent
+import studio.sysrv.wearhyst.live.selectCalendarEvents
 
 internal data class LiveOptions(
     val target: String? = null,
@@ -44,8 +47,8 @@ internal data class LiveOptions(
 )
 
 /**
- * One opt-in, identity-bound destination. Preferences contain switches and
- * selected device/provider IDs only. No source payload is written to disk.
+ * One opt-in, identity-bound destination. Preferences contain switches and selected device/provider
+ * IDs only. No source payload is written to disk.
  */
 internal class LivePhone private constructor(private val context: Context) {
     companion object {
@@ -53,35 +56,41 @@ internal class LivePhone private constructor(private val context: Context) {
         internal const val CALENDAR_CHANGED = 7302
         private const val NAV_TTL = 180_000L
         private const val CALENDAR_TTL = 1_200_000L
-        val navigators = linkedMapOf(
-            "com.google.android.apps.maps" to "Google Maps",
-            "net.osmand" to "OsmAnd",
-            "net.osmand.plus" to "OsmAnd+",
-            "app.organicmaps" to "Organic Maps",
-            "ru.yandex.yandexnavi" to "Yandex Navigator",
-            "com.waze" to "Waze",
-        )
+        val navigators =
+            linkedMapOf(
+                "com.google.android.apps.maps" to "Google Maps",
+                "net.osmand" to "OsmAnd",
+                "net.osmand.plus" to "OsmAnd+",
+                "app.organicmaps" to "Organic Maps",
+                "ru.yandex.yandexnavi" to "Yandex Navigator",
+                "com.waze" to "Waze",
+            )
         @Volatile private var singleton: LivePhone? = null
-        fun get(context: Context): LivePhone = singleton ?: synchronized(this) {
-            singleton ?: LivePhone(context.applicationContext).also { singleton = it }
-        }
+
+        fun get(context: Context): LivePhone =
+            singleton
+                ?: synchronized(this) {
+                    singleton ?: LivePhone(context.applicationContext).also { singleton = it }
+                }
 
         fun supported(watch: Watch?): Boolean =
-            watch != null && watch.profile.pushApiAvailable &&
+            watch != null &&
+                watch.profile.pushApiAvailable &&
                 LiveWire.CAPABILITY in watch.profile.runtimeCapabilities
     }
 
     private val prefs = context.getSharedPreferences("live_phone", Context.MODE_PRIVATE)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val lock = Mutex()
-    private val mutable = MutableStateFlow(
-        LiveOptions(
-            prefs.getString("target", null),
-            prefs.getString("target_name", "").orEmpty(),
-            prefs.getString("navigator", null)?.takeIf(navigators::containsKey),
-            prefs.getBoolean("calendar", false),
-        ),
-    )
+    private val mutable =
+        MutableStateFlow(
+            LiveOptions(
+                prefs.getString("target", null),
+                prefs.getString("target_name", "").orEmpty(),
+                prefs.getString("navigator", null)?.takeIf(navigators::containsKey),
+                prefs.getBoolean("calendar", false),
+            )
+        )
     val options = mutable.asStateFlow()
     @Volatile private var listener: LiveNavigationListener? = null
     private var lastNavigationKey: String? = null
@@ -89,16 +98,28 @@ internal class LivePhone private constructor(private val context: Context) {
     @Volatile private var lastConfirmed = 0L
     private var lastSent = 0L
     private var delivered: Pair<String, LiveSnapshot>? = null
+    // Never persist calendar observations or negotiated capability with user data.
+    // A fresh confirmation of this exact selected watch unlocks v2 only for it.
+    @Volatile private var windowTarget: String? = null
+    private var scheduledBoundary: Long = 0L
+    @Volatile private var boundaryRefreshJob: Job? = null
     private val forceResend = java.util.concurrent.atomic.AtomicBoolean(true)
 
-    fun listenerAllowed(): Boolean = context.getSystemService(NotificationManager::class.java)
-        .isNotificationListenerAccessGranted(ComponentName(context, LiveNavigationListener::class.java))
+    fun listenerAllowed(): Boolean =
+        context
+            .getSystemService(NotificationManager::class.java)
+            .isNotificationListenerAccessGranted(
+                ComponentName(context, LiveNavigationListener::class.java)
+            )
 
     fun calendarAllowed(): Boolean =
-        context.checkSelfPermission(Manifest.permission.READ_CALENDAR) == PackageManager.PERMISSION_GRANTED
+        context.checkSelfPermission(Manifest.permission.READ_CALENDAR) ==
+            PackageManager.PERMISSION_GRANTED
 
     fun enable(watch: Watch) {
         if (!supported(watch) || mutable.value.target != null) return
+        windowTarget =
+            watch.node.id.takeIf { LiveWire.WINDOW_CAPABILITY in watch.profile.runtimeCapabilities }
         val value = LiveOptions(target = watch.node.id, targetName = watch.node.displayName)
         mutable.value = value
         save(value)
@@ -108,6 +129,7 @@ internal class LivePhone private constructor(private val context: Context) {
     fun disable() {
         val previous = mutable.value.target ?: return
         mutable.value = LiveOptions()
+        windowTarget = null
         save(mutable.value)
         arrangeCalendar()
         // One final clear is attempted, even when the watch is not reachable.
@@ -142,6 +164,12 @@ internal class LivePhone private constructor(private val context: Context) {
 
     fun onConfirmedWatch(watch: Watch) {
         if (!supported(watch) || mutable.value.target != watch.node.id) return
+        val negotiated =
+            watch.node.id.takeIf { LiveWire.WINDOW_CAPABILITY in watch.profile.runtimeCapabilities }
+        if (windowTarget != negotiated) {
+            windowTarget = negotiated
+            forceRefresh()
+        }
         val now = android.os.SystemClock.elapsedRealtime()
         // Home may report many successful inventory probes in one burst.
         if (lastConfirmed != 0L && now - lastConfirmed < 10_000L) return
@@ -155,13 +183,17 @@ internal class LivePhone private constructor(private val context: Context) {
         forceRefresh()
     }
 
-    fun listenerChanged(service: LiveNavigationListener?, previous: LiveNavigationListener? = null) {
+    fun listenerChanged(
+        service: LiveNavigationListener?,
+        previous: LiveNavigationListener? = null,
+    ) {
         if (service != null || listener === previous) listener = service
         refresh()
     }
 
     private fun save(value: LiveOptions) {
-        prefs.edit()
+        prefs
+            .edit()
             .putString("target", value.target)
             .putString("target_name", value.targetName)
             .putString("navigator", value.navigator)
@@ -189,40 +221,61 @@ internal class LivePhone private constructor(private val context: Context) {
         refresh()
     }
 
-    suspend fun update() = withContext(Dispatchers.IO) { lock.withLock {
-        val current = mutable.value
-        val target = current.target ?: return@withLock
-        val now = nextTimestamp() ?: return@withLock
-        val reading = runCatching { navigation(current.navigator, now) }.getOrNull()
-        val event = if (current.calendar && calendarAllowed()) nextEvent(now) else 0L
-        val snapshot = LiveSnapshot(
-            sentAtMillis = now,
-            navigationExpiresAtMillis = if (reading != null) now + NAV_TTL else 0L,
-            journeyStartedAtMillis = reading?.startedAt ?: 0L,
-            arrivalMillis = reading?.arrival ?: 0L,
-            progressPermille = reading?.progress ?: -1,
-            calendarExpiresAtMillis = if (event != 0L) now + CALENDAR_TTL else 0L,
-            eventStartMillis = event,
-        )
-        if (mutable.value != current) return@withLock
-        val previous = delivered?.takeIf { it.first == target }?.second
-        val forced = forceResend.getAndSet(false)
-        val unchanged = previous != null &&
-            previous.journeyStartedAtMillis == snapshot.journeyStartedAtMillis &&
-            previous.arrivalMillis == snapshot.arrivalMillis &&
-            previous.progressPermille == snapshot.progressPermille &&
-            previous.eventStartMillis == snapshot.eventStartMillis &&
-            // Refresh leases ahead of expiry rather than waking the watch on
-            // each identical navigation or calendar notification.
-            (if (snapshot.navigationExpiresAtMillis == 0L) previous.navigationExpiresAtMillis == 0L
-                else previous.navigationExpiresAtMillis > now + 90_000L) &&
-            (if (snapshot.calendarExpiresAtMillis == 0L) previous.calendarExpiresAtMillis == 0L
-                else previous.calendarExpiresAtMillis > now + 300_000L)
-        if (unchanged && !forced) return@withLock
-        val success = deliver(target, snapshot)
-        delivered = if (success) target to snapshot else null
-        mutable.compareAndSet(current, current.copy(synced = success))
-    } }
+    suspend fun update() =
+        withContext(Dispatchers.IO) {
+            lock.withLock {
+                val current = mutable.value
+                val target = current.target ?: return@withLock
+                val now = nextTimestamp() ?: return@withLock
+                val reading = runCatching { navigation(current.navigator, now) }.getOrNull()
+                val useWindow = windowTarget == target
+                val calendar = current.calendar && calendarAllowed()
+                // Preserve the exact previous future-start selection for v1/legacy deadline.
+                val event = if (calendar) nextEvent(now) else 0L
+                val window = if (calendar && useWindow) calendarEvents(now).window else null
+                val snapshot =
+                    LiveSnapshot(
+                        sentAtMillis = now,
+                        navigationExpiresAtMillis = if (reading != null) now + NAV_TTL else 0L,
+                        journeyStartedAtMillis = reading?.startedAt ?: 0L,
+                        arrivalMillis = reading?.arrival ?: 0L,
+                        progressPermille = reading?.progress ?: -1,
+                        calendarExpiresAtMillis = if (event != 0L) now + CALENDAR_TTL else 0L,
+                        eventStartMillis = event,
+                        windowExpiresAtMillis = if (window != null) now + CALENDAR_TTL else 0L,
+                        windowStartMillis = window?.startMillis ?: 0L,
+                        windowEndMillis = window?.endMillis ?: 0L,
+                    )
+                if (mutable.value != current || useWindow != (windowTarget == target))
+                    return@withLock
+                arrangeBoundary(window, now)
+                val previous = delivered?.takeIf { it.first == target }?.second
+                val forced = forceResend.getAndSet(false)
+                val unchanged =
+                    previous != null &&
+                        previous.journeyStartedAtMillis == snapshot.journeyStartedAtMillis &&
+                        previous.arrivalMillis == snapshot.arrivalMillis &&
+                        previous.progressPermille == snapshot.progressPermille &&
+                        previous.eventStartMillis == snapshot.eventStartMillis &&
+                        previous.windowStartMillis == snapshot.windowStartMillis &&
+                        previous.windowEndMillis == snapshot.windowEndMillis &&
+                        // Refresh leases ahead of expiry rather than waking the watch on
+                        // each identical navigation or calendar notification.
+                        (if (snapshot.navigationExpiresAtMillis == 0L)
+                            previous.navigationExpiresAtMillis == 0L
+                        else previous.navigationExpiresAtMillis > now + 90_000L) &&
+                        (if (snapshot.calendarExpiresAtMillis == 0L)
+                            previous.calendarExpiresAtMillis == 0L
+                        else previous.calendarExpiresAtMillis > now + 300_000L) &&
+                        (if (snapshot.windowExpiresAtMillis == 0L)
+                            previous.windowExpiresAtMillis == 0L
+                        else previous.windowExpiresAtMillis > now + 300_000L)
+                if (unchanged && !forced) return@withLock
+                val success = deliver(target, snapshot, useWindow)
+                delivered = if (success) target to snapshot else null
+                mutable.compareAndSet(current, current.copy(synced = success))
+            }
+        }
 
     // Serialize timestamp allocation under the same lock as delivery. A local
     // clock rollback does not produce a stale or excessively future packet.
@@ -234,11 +287,20 @@ internal class LivePhone private constructor(private val context: Context) {
         return candidate
     }
 
-    private suspend fun deliver(target: String, snapshot: LiveSnapshot): Boolean =
+    private suspend fun deliver(
+        target: String,
+        snapshot: LiveSnapshot,
+        window: Boolean = false,
+    ): Boolean =
         try {
             withTimeoutOrNull(8_000L) {
                 Wearable.getMessageClient(context)
-                    .sendRequest(target, LiveWire.PATH, LiveWire.encode(snapshot)).await()
+                    .sendRequest(
+                        target,
+                        if (window) LiveWire.WINDOW_PATH else LiveWire.PATH,
+                        if (window) LiveWire.encodeV2(snapshot) else LiveWire.encode(snapshot),
+                    )
+                    .await()
                     .contentEquals(LiveWire.ACK)
             } == true
         } catch (e: kotlinx.coroutines.CancellationException) {
@@ -248,9 +310,10 @@ internal class LivePhone private constructor(private val context: Context) {
         }
 
     private fun navigation(provider: String?, now: Long): NavigationReading? {
-        val candidate = if (provider != null && provider in navigators && listenerAllowed()) {
-            listener?.navigation(provider)
-        } else null
+        val candidate =
+            if (provider != null && provider in navigators && listenerAllowed()) {
+                listener?.navigation(provider)
+            } else null
         if (candidate == null) {
             lastNavigationKey = null
             firstSeen = 0
@@ -263,56 +326,149 @@ internal class LivePhone private constructor(private val context: Context) {
         val n = candidate.notification
         val extras = n.extras
         val freshProgress = candidate.postTime <= now && now - candidate.postTime <= NAV_TTL
-        val structured = structuredNavigation(
-            now, firstSeen,
-            if (freshProgress) extras.getInt(Notification.EXTRA_PROGRESS, -1) else -1,
-            extras.getInt(Notification.EXTRA_PROGRESS_MAX, 0),
-            extras.getBoolean(Notification.EXTRA_PROGRESS_INDETERMINATE, false),
-            extras.getBoolean(Notification.EXTRA_SHOW_CHRONOMETER, false) &&
-                extras.getBoolean(Notification.EXTRA_CHRONOMETER_COUNT_DOWN, false),
-            n.`when`,
-        )
+        val structured =
+            structuredNavigation(
+                now,
+                firstSeen,
+                if (freshProgress) extras.getInt(Notification.EXTRA_PROGRESS, -1) else -1,
+                extras.getInt(Notification.EXTRA_PROGRESS_MAX, 0),
+                extras.getBoolean(Notification.EXTRA_PROGRESS_INDETERMINATE, false),
+                extras.getBoolean(Notification.EXTRA_SHOW_CHRONOMETER, false) &&
+                    extras.getBoolean(Notification.EXTRA_CHRONOMETER_COUNT_DOWN, false),
+                n.`when`,
+            )
         if (structured != null && structured.arrival != 0L) return structured
         // Treat only a very narrowly defined Google Maps ETA summary as an
         // estimate. No other notification strings are read or retained.
-        val arrival = if (provider == "com.google.android.apps.maps") {
-            mapsSummaryEta(
-                extras.getCharSequence(Notification.EXTRA_SUB_TEXT),
-                now, candidate.postTime, java.time.ZoneId.systemDefault(),
-            )
-        } else null
+        val arrival =
+            if (provider == "com.google.android.apps.maps") {
+                mapsSummaryEta(
+                    extras.getCharSequence(Notification.EXTRA_SUB_TEXT),
+                    now,
+                    candidate.postTime,
+                    java.time.ZoneId.systemDefault(),
+                )
+            } else null
         return if (arrival != null) {
-            NavigationReading(firstSeen.coerceIn(now - LiveWire.HORIZON_MILLIS, now), arrival, structured?.progress ?: -1)
+            NavigationReading(
+                firstSeen.coerceIn(now - LiveWire.HORIZON_MILLIS, now),
+                arrival,
+                structured?.progress ?: -1,
+            )
         } else structured
     }
 
     // Instances expands recurrence. Only times and the all-day flag are read.
-    private fun nextEvent(now: Long): Long = try {
-        val end = now + 86_400_000L
-        val uri = CalendarContract.Instances.CONTENT_URI.buildUpon()
-        ContentUris.appendId(uri, now)
-        ContentUris.appendId(uri, end)
-        val projection = arrayOf(
-            CalendarContract.Instances.BEGIN,
-            CalendarContract.Instances.END,
-            CalendarContract.Instances.ALL_DAY,
-        )
-        context.contentResolver.query(
-            uri.build(), projection,
-            "${CalendarContract.Instances.BEGIN} > ? AND ${CalendarContract.Instances.ALL_DAY} = 0 " +
-                "AND ${CalendarContract.Instances.VISIBLE} = 1 " +
-                "AND (${CalendarContract.Instances.STATUS} IS NULL OR ${CalendarContract.Instances.STATUS} != ?) " +
-                "AND (${CalendarContract.Instances.SELF_ATTENDEE_STATUS} IS NULL OR ${CalendarContract.Instances.SELF_ATTENDEE_STATUS} != ?)",
-            arrayOf(now.toString(), CalendarContract.Events.STATUS_CANCELED.toString(),
-                CalendarContract.Attendees.ATTENDEE_STATUS_DECLINED.toString()),
-            "${CalendarContract.Instances.BEGIN} ASC",
-        )?.use { cursor ->
-            if (cursor.moveToFirst()) cursor.getLong(0).takeIf {
-                it > now && it <= end && cursor.getLong(1) >= it && cursor.getInt(2) == 0
-            } ?: 0L else 0L
-        } ?: 0L
-    } catch (_: Exception) {
-        0L
+    private fun nextEvent(now: Long): Long =
+        try {
+            val end = now + 86_400_000L
+            val uri = CalendarContract.Instances.CONTENT_URI.buildUpon()
+            ContentUris.appendId(uri, now)
+            ContentUris.appendId(uri, end)
+            val projection =
+                arrayOf(
+                    CalendarContract.Instances.BEGIN,
+                    CalendarContract.Instances.END,
+                    CalendarContract.Instances.ALL_DAY,
+                )
+            context.contentResolver
+                .query(
+                    uri.build(),
+                    projection,
+                    "${CalendarContract.Instances.BEGIN} > ? AND ${CalendarContract.Instances.ALL_DAY} = 0 " +
+                        "AND ${CalendarContract.Instances.VISIBLE} = 1 " +
+                        "AND (${CalendarContract.Instances.STATUS} IS NULL OR ${CalendarContract.Instances.STATUS} != ?) " +
+                        "AND (${CalendarContract.Instances.SELF_ATTENDEE_STATUS} IS NULL OR ${CalendarContract.Instances.SELF_ATTENDEE_STATUS} != ?)",
+                    arrayOf(
+                        now.toString(),
+                        CalendarContract.Events.STATUS_CANCELED.toString(),
+                        CalendarContract.Attendees.ATTENDEE_STATUS_DECLINED.toString(),
+                    ),
+                    "${CalendarContract.Instances.BEGIN} ASC",
+                )
+                ?.use { cursor ->
+                    if (cursor.moveToFirst())
+                        cursor.getLong(0).takeIf {
+                            it > now &&
+                                it <= end &&
+                                cursor.getLong(1) >= it &&
+                                cursor.getInt(2) == 0
+                        } ?: 0L
+                    else 0L
+                } ?: 0L
+        } catch (_: Exception) {
+            0L
+        }
+
+    // Instances expands recurrence, including events overlapping the query period.
+    // Only the numerical times are read; visibility/decline/all-day filters
+    // are enforced by the existing calendar provider selection.
+    private fun calendarEvents(now: Long): CalendarSelection =
+        try {
+            val end = now + 86_400_000L
+            val uri = CalendarContract.Instances.CONTENT_URI.buildUpon()
+            ContentUris.appendId(uri, now)
+            ContentUris.appendId(uri, end)
+            val projection =
+                arrayOf(
+                    CalendarContract.Instances.BEGIN,
+                    CalendarContract.Instances.END,
+                    CalendarContract.Instances.ALL_DAY,
+                )
+            context.contentResolver
+                .query(
+                    uri.build(),
+                    projection,
+                    "${CalendarContract.Instances.END} > ? AND ${CalendarContract.Instances.ALL_DAY} = 0 " +
+                        "AND ${CalendarContract.Instances.VISIBLE} = 1 " +
+                        "AND (${CalendarContract.Instances.STATUS} IS NULL OR ${CalendarContract.Instances.STATUS} != ?) " +
+                        "AND (${CalendarContract.Instances.SELF_ATTENDEE_STATUS} IS NULL OR ${CalendarContract.Instances.SELF_ATTENDEE_STATUS} != ?)",
+                    arrayOf(
+                        now.toString(),
+                        CalendarContract.Events.STATUS_CANCELED.toString(),
+                        CalendarContract.Attendees.ATTENDEE_STATUS_DECLINED.toString(),
+                    ),
+                    "${CalendarContract.Instances.BEGIN} ASC",
+                )
+                ?.use { cursor ->
+                    selectCalendarEvents(
+                        now,
+                        sequence {
+                            while (cursor.moveToNext()) {
+                                // Bound even invalid rows; selection never reads names or IDs.
+                                yield(
+                                    if (
+                                        cursor.getInt(2) == 0 &&
+                                            !cursor.isNull(0) &&
+                                            !cursor.isNull(1)
+                                    )
+                                        TimedEvent(cursor.getLong(0), cursor.getLong(1))
+                                    else TimedEvent(0L, 0L)
+                                )
+                            }
+                        },
+                    )
+                } ?: CalendarSelection()
+        } catch (_: Exception) {
+            CalendarSelection()
+        }
+
+    private fun arrangeBoundary(window: TimedEvent?, now: Long) {
+        val boundary =
+            window?.let { if (it.startMillis > now) it.startMillis else it.endMillis } ?: 0L
+        if (scheduledBoundary == boundary && boundaryRefreshJob?.isActive == true) return
+        boundaryRefreshJob?.cancel()
+        scheduledBoundary = boundary
+        boundaryRefreshJob =
+            if (boundary == 0L) null
+            else
+                scope.launch {
+                    // Best effort while the app stays alive. The native timeline has
+                    // its own validity boundary; periodic/calendar-change jobs handle
+                    // resync after process death without exact-alarm permission.
+                    delay((boundary - now).coerceAtLeast(1_000L))
+                    forceRefresh()
+                }
     }
 
     fun arrangeCalendar(rearmContent: Boolean = false) {
@@ -324,22 +480,31 @@ internal class LivePhone private constructor(private val context: Context) {
         if (options.value.target == null || !options.value.calendar || !calendarAllowed()) {
             scheduler.cancel(CALENDAR_PERIODIC)
             scheduler.cancel(CALENDAR_CHANGED)
+            boundaryRefreshJob?.cancel()
             return
         }
         val service = ComponentName(context, LiveCalendarJob::class.java)
         if (scheduler.getPendingJob(CALENDAR_PERIODIC) == null) {
-            scheduler.schedule(JobInfo.Builder(CALENDAR_PERIODIC, service)
-                .setPeriodic(15 * 60_000L).setPersisted(true).build())
+            scheduler.schedule(
+                JobInfo.Builder(CALENDAR_PERIODIC, service)
+                    .setPeriodic(15 * 60_000L)
+                    .setPersisted(true)
+                    .build()
+            )
         }
         if (rearmContent || scheduler.getPendingJob(CALENDAR_CHANGED) == null) {
-            scheduler.schedule(JobInfo.Builder(CALENDAR_CHANGED, service)
-                .addTriggerContentUri(JobInfo.TriggerContentUri(
-                    CalendarContract.Events.CONTENT_URI,
-                    JobInfo.TriggerContentUri.FLAG_NOTIFY_FOR_DESCENDANTS,
-                ))
-                .setTriggerContentUpdateDelay(2_000L)
-                .setTriggerContentMaxDelay(15_000L)
-                .build())
+            scheduler.schedule(
+                JobInfo.Builder(CALENDAR_CHANGED, service)
+                    .addTriggerContentUri(
+                        JobInfo.TriggerContentUri(
+                            CalendarContract.Events.CONTENT_URI,
+                            JobInfo.TriggerContentUri.FLAG_NOTIFY_FOR_DESCENDANTS,
+                        )
+                    )
+                    .setTriggerContentUpdateDelay(2_000L)
+                    .setTriggerContentMaxDelay(15_000L)
+                    .build()
+            )
         }
     }
 }
@@ -349,16 +514,17 @@ class LiveNavigationListener : NotificationListenerService() {
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var heartbeat: Job? = null
 
-    internal fun navigation(provider: String): StatusBarNotification? =
-        runCatching {
-            activeNotifications.orEmpty()
-                .filter {
-                    it.packageName == provider &&
-                        it.notification.category == Notification.CATEGORY_NAVIGATION &&
-                        it.isOngoing
-                }
-                .maxByOrNull { it.postTime }
-        }.getOrNull()
+    internal fun navigation(provider: String): StatusBarNotification? = runCatching {
+        activeNotifications
+            .orEmpty()
+            .filter {
+                it.packageName == provider &&
+                    it.notification.category == Notification.CATEGORY_NAVIGATION &&
+                    it.isOngoing
+            }
+            .maxByOrNull { it.postTime }
+    }
+        .getOrNull()
 
     override fun onListenerConnected() {
         super.onListenerConnected()
@@ -375,12 +541,14 @@ class LiveNavigationListener : NotificationListenerService() {
 
     override fun onNotificationPosted(sbn: StatusBarNotification) {
         val phone = LivePhone.get(this)
-        if (sbn.packageName == phone.options.value.navigator &&
-            sbn.notification.category == Notification.CATEGORY_NAVIGATION) phone.refresh()
+        if (
+            sbn.packageName == phone.options.value.navigator &&
+                sbn.notification.category == Notification.CATEGORY_NAVIGATION
+        )
+            phone.refresh()
     }
 
-    override fun onNotificationRemoved(sbn: StatusBarNotification) =
-        onNotificationPosted(sbn)
+    override fun onNotificationRemoved(sbn: StatusBarNotification) = onNotificationPosted(sbn)
 
     override fun onListenerDisconnected() {
         heartbeat?.cancel()

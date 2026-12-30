@@ -18,4 +18,7 @@
     <string name="live_time_desc">Оценка прошедшего времени поездки</string>
     <string name="live_eta_desc">До предполагаемого прибытия</string>
     <string name="live_event_desc">Следующее событие календаря</string>
+    <string name="live_calendar_window">Интервал события</string>
+    <string name="live_calendar_start_desc">До начала события календаря</string>
+    <string name="live_calendar_end_desc">До окончания события календаря</string>
 </resources>

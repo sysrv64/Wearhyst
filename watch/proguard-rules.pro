@@ -5,6 +5,7 @@
 # rules. Wearhyst's wire protocol uses explicit keys, not reflective field
 # serialization, so no blanket keeps for application or runtime types.
 
-# WFF DefaultProviderPolicy names these two public manifest services literally.
+# WFF DefaultProviderPolicy names these public manifest services literally.
 -keepnames class studio.sysrv.wearhyst.runtime.JourneyDataSource
 -keepnames class studio.sysrv.wearhyst.runtime.DeadlineDataSource
+-keepnames class studio.sysrv.wearhyst.runtime.CalendarWindowDataSource

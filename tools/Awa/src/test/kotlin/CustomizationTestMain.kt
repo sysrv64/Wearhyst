@@ -31,19 +31,47 @@ fun main() {
             )
             val empty =
                 face.slotSpecs
-                    .filter { it.defaultProvider == "EMPTY" && "EMPTY" in it.types && it.liveProvider == null }
+                    .filter {
+                        it.defaultProvider == "EMPTY" &&
+                            "EMPTY" in it.types &&
+                            it.liveProvider == null
+                    }
                     .associate { it.id to "EMPTY" }
             if (empty.isNotEmpty())
                 check(FaceCustomization.edit(xml, face, Options(icons = empty), 4) === xml)
-            face.slotSpecs.filter { it.liveProvider != null }.forEach { slot ->
-                val provider = requireNotNull(slot.liveProvider)
-                check(face.providerChoices(slot.id, 4, emptySet()) == listOf(AS_DESIGNED, "EMPTY"))
-                check(face.providerChoices(slot.id, 4, setOf(PHONE_LIVE_CAPABILITY)) ==
-                    listOf(AS_DESIGNED, "EMPTY", provider))
-                val off = FaceCustomization.edit(xml, face, Options(icons = mapOf(slot.id to "EMPTY")), 4)
-                check(!off.decodeToString().contains(if (provider == WEARHYST_JOURNEY)
-                    "studio.sysrv.wearhyst.runtime.JourneyDataSource" else "studio.sysrv.wearhyst.runtime.DeadlineDataSource"))
-            }
+            face.slotSpecs
+                .filter { it.liveProvider != null }
+                .forEach { slot ->
+                    val provider = requireNotNull(slot.liveProvider)
+                    check(
+                        face.providerChoices(slot.id, 4, emptySet()) == listOf(AS_DESIGNED, "EMPTY")
+                    )
+                    check(
+                        face.providerChoices(
+                            slot.id,
+                            4,
+                            setOf(PHONE_LIVE_CAPABILITY, CALENDAR_WINDOW_CAPABILITY),
+                        ) == listOf(AS_DESIGNED, "EMPTY", provider)
+                    )
+                    val off =
+                        FaceCustomization.edit(
+                            xml,
+                            face,
+                            Options(icons = mapOf(slot.id to "EMPTY")),
+                            4,
+                        )
+                    val componentClass =
+                        when (provider) {
+                            WEARHYST_JOURNEY -> "JourneyDataSource"
+                            WEARHYST_DEADLINE -> "DeadlineDataSource"
+                            WEARHYST_CALENDAR_WINDOW -> "CalendarWindowDataSource"
+                            else -> error("Unexpected live provider")
+                        }
+                    check(
+                        !off.decodeToString()
+                            .contains("studio.sysrv.wearhyst.runtime.$componentClass")
+                    )
+                }
             face.palette?.let { palette ->
                 native++
                 val default = palette.presets.single { it.id == palette.defaultId }

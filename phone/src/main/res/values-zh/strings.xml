@@ -212,4 +212,5 @@
     <string name="editor_phone_journey">手机行程</string>
     <string name="editor_phone_deadline">手机日程</string>
     <string name="editor_phone_live_hint">请在 Wearhyst 设置中启用实时数据，并连接更新后的手表伴侣应用。缺失或过期的数据保持空白。</string>
+    <string name="editor_calendar_window">日程时间窗口</string>
 </resources>
